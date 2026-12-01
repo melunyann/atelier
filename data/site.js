@@ -634,11 +634,6 @@ window.SITE_DATA = {
       "h": 2000,
       "file": "img-hpcyana5pnvd.webp"
     },
-    "1l7scjxeq775": {
-      "w": 1000,
-      "h": 1000,
-      "file": "img-1l7scjxeq775.webp"
-    },
     "vcy4xbcs1bim": {
       "w": 1000,
       "h": 1000,
@@ -661,18 +656,6 @@ window.SITE_DATA = {
       "style": "d8mzgfjh5v5u",
       "plan": "plan-icon",
       "no": "2026036",
-      "extra": []
-    },
-    {
-      "id": "yzdgqc17q788",
-      "imgId": "1l7scjxeq775",
-      "title": "",
-      "desc": "",
-      "cat": "commission",
-      "year": "2026",
-      "style": "d8mzgfjh5v5u",
-      "plan": "xpsun5ly2k0o",
-      "no": "2026035",
       "extra": []
     },
     {
