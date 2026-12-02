@@ -1,3 +1,6 @@
+/* melune 編集ツール（自分のパソコンで使う専用ページ）
+   - 編集内容（下書き）は、このブラウザの中に自動で保存されます。
+   - 「サイトに反映」を押すと、公開サイトに入れるファイル一式（ZIP）を書き出します。 */
 (function () {
 'use strict';
 
@@ -405,6 +408,7 @@ function panelCommission() {
       field('見せ方', '<select data-cp="' + p.id + '" data-k="mode"><option value="input"' + (inp ? ' selected' : '') + '>入力式（料金・説明文・サンプル画像）</option><option value="image"' + (!inp ? ' selected' : '') + '>画像式（作った画像をそのまま載せる）</option></select>') + '</div>' +
       (inp ? field('料金', '<input type="text" data-cp="' + p.id + '" data-k="price" value="' + esc(p.price) + '" placeholder="例：3,000円〜">') +
         field('説明文', '<textarea rows="4" data-cp="' + p.id + '" data-k="desc" placeholder="内容・納期・オプションなど">' + esc(p.desc) + '</textarea>') : '') +
+      field('お見積り用の基本金額（数字だけ。空ならお見積りに出しません）', '<input type="text" inputmode="numeric" data-cp="' + p.id + '" data-k="est" value="' + esc(p.est || '') + '" placeholder="例：3000">') +
       field('現在の作業中の件数（このプラン。空なら表示しません）', '<input type="text" data-cp="' + p.id + '" data-k="busy" value="' + esc(p.busy || '') + '" placeholder="例：2">') +
       '<div class="f"><span style="font-size:12px;color:var(--mute)">' + (inp ? 'サンプル画像（複数可）' : 'プランの画像（複数可。上から順に並びます）') + '</span>' + cmThumbs('plan', p) +
       '<label class="btn-s">画像を追加<input type="file" accept="image/*" multiple hidden data-file="cm-plan" data-id="' + p.id + '"></label></div>' +
@@ -420,7 +424,23 @@ function panelCommission() {
       cmCtl('block', b, i, C.blocks.length) + '</article>';
   });
   h += '<div class="row" style="margin-top:12px">' + ['ご依頼の流れ', 'お支払い方法', '注意事項', ''].map(function (t) { return '<button type="button" class="btn-s" data-act="add-cm-block" data-t="' + t + '">' + (t ? '「' + t + '」を追加' : '空のブロックを追加') + '</button>'; }).join('') + '</div></section>';
-  h += '<section class="ed-card"><h2>簡易お見積り</h2><p class="ed-hint">「ご依頼・お問い合わせ」ボタンの隣に、外部の見積りページへのボタンが出ます。URL（https:// から始まるもの）を入れたときだけ表示されます。</p>' + tin('texts.estimateUrl', '見積りページのURL', { type: 'url', ph: 'https://...' }) + tin('texts.estimateLabel', 'ボタンの文字') + '</section>';
+  C.estimate = C.estimate || { options: [] };
+  var estOk = C.plans.some(function (p) { return p.name && p.est; });
+  h += '<section class="ed-card"><h2>サイト内お見積り</h2><p class="ed-hint">ご依頼ページの「簡易お見積り」ボタンを押すと、その場で金額の目安が出ます。①上の「プラン」に、お見積り用の基本金額を入れる　②ここにオプションを足す、の順で設定します。基本金額を入れたプランが1つもないあいだは、この機能は動かず、下の外部URLのボタンになります。<b>現在：' + (estOk ? 'サイト内お見積りが動きます' : '基本金額が未入力です') + '</b></p>';
+  C.estimate.options.forEach(function (o, i) {
+    var kinds = [['add', '固定額を足す（例：背景 +2,000円）'], ['pct', '基本金額の割合を足す（例：商用利用 +50%）'], ['count', '数を選べる（例：キャラ追加 1人につき +1,000円）']];
+    h += '<article style="' + box + '"><div class="pair">' + field('オプション名', '<input type="text" data-eo="' + o.id + '" data-k="name" value="' + esc(o.name) + '" placeholder="例：背景">') +
+      field('計算方法', '<select data-eo="' + o.id + '" data-k="kind">' + kinds.map(function (k) { return '<option value="' + k[0] + '"' + (o.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>') + '</div>' +
+      '<div class="pair">' + field(o.kind === 'pct' ? '割合（%・数字だけ）' : '金額（円・数字だけ）', '<input type="text" inputmode="numeric" data-eo="' + o.id + '" data-k="price" value="' + esc(o.price) + '" placeholder="' + (o.kind === 'pct' ? '例：50' : '例：2000') + '">') +
+      field('ひとこと（任意）', '<input type="text" data-eo="' + o.id + '" data-k="note" value="' + esc(o.note || '') + '" placeholder="例：シンプルな背景のみ">') + '</div>' +
+      '<div class="f"><span style="font-size:12px;color:var(--mute)">出すプラン（どれも選ばなければ、すべてのプランに出します）</span><div class="row" style="flex-wrap:wrap;gap:6px 14px">' +
+      C.plans.filter(function (p) { return p.name; }).map(function (p) { return '<label style="font-size:13px"><input type="checkbox" data-eo="' + o.id + '" data-eop="' + p.id + '"' + (o.plans.indexOf(p.id) >= 0 ? ' checked' : '') + '> ' + esc(p.name) + '</label>'; }).join('') + '</div></div>' +
+      '<div class="row"><button type="button" class="btn-s" data-act="est-opt-up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ 前へ</button><button type="button" class="btn-s" data-act="est-opt-down" data-i="' + i + '"' + (i === C.estimate.options.length - 1 ? ' disabled' : '') + '>↓ 後ろへ</button><button type="button" class="btn-d" data-act="rm-est-opt" data-id="' + o.id + '">削除</button></div></article>';
+  });
+  h += '<div class="row" style="margin-top:12px"><button type="button" class="btn-s" data-act="add-est-opt">オプションを追加</button></div>' +
+    '<div class="pair" style="margin-top:12px">' + tin('texts.estimateTitle', '見出し') + tin('texts.estimateTotalLabel', '合計の見出し') + '</div>' + tin('texts.estimateNote', '注意書き（「あくまで目安です」など）', { area: 1, rows: 2 }) +
+    '<div class="pair">' + tin('texts.estimateSend', 'フォームへ進むボタンの文字') + tin('texts.estimateCopy', 'コピーボタンの文字') + '</div></section>';
+  h += '<section class="ed-card"><h2>簡易お見積りのボタン</h2><p class="ed-hint">「ご依頼・お問い合わせ」ボタンの隣に出ます。上の「サイト内お見積り」が動いているときは、そちらが開きます。動いていないときだけ、ここのURL（https:// から始まるもの）へ飛ぶボタンになります。</p>' + tin('texts.estimateUrl', '見積りページのURL', { type: 'url', ph: 'https://...' }) + tin('texts.estimateLabel', 'ボタンの文字') + '</section>';
   h += '<section class="ed-card"><h2>各サイトへのリンク</h2><p class="ed-hint">フォームの下に、「各サイト経由でのご相談はこちらから」と、文字リンクが並びます。URLを入れたサイトだけが表示されます（https:// から始まるURL）。</p>' +
     tin('commission.sites.tsunagu', 'つなぐ のURL', { type: 'url', ph: 'https://...' }) + tin('commission.sites.artlink', 'Art link のURL', { type: 'url', ph: 'https://...' }) + tin('commission.sites.coconala', 'ココナラ のURL', { type: 'url', ph: 'https://...' }) +
     tin('texts.sitesLead', '案内の文') + '<div class="pair">' + tin('texts.siteTsunagu', 'つなぐ の表示名') + tin('texts.siteArtlink', 'Art link の表示名') + '</div>' + tin('texts.siteCoconala', 'ココナラ の表示名') + '</section>';
@@ -815,6 +835,13 @@ function onInput(e) {
   else if (d.cat !== undefined) { var c = S.categories[+d.cat]; if (c) { c.name = t.value; syncOpt(c.id, t.value); touch(); } }
   else if (d.pln !== undefined) { var pc = S.plans[+d.pln]; if (pc) { pc.name = t.value; syncOpt(pc.id, t.value); touch(); } }
   else if (d.sty !== undefined) { var sc = S.styles[+d.sty]; if (sc) { sc.name = t.value; syncOpt(sc.id, t.value); touch(); } }
+  else if (d.eo !== undefined) {
+    var eoo = (S.commission.estimate ? S.commission.estimate.options : []).filter(function (x) { return x.id === d.eo; })[0];
+    if (eoo) {
+      if (d.eop !== undefined) { var eix = eoo.plans.indexOf(d.eop); if (t.checked && eix < 0) eoo.plans.push(d.eop); if (!t.checked && eix >= 0) eoo.plans.splice(eix, 1); touch(); }
+      else { eoo[d.k] = t.value; touch(); if (d.k === 'kind') renderPanel(); }
+    }
+  }
   else if (d.sc) { if (t.value) S.commission.schedule[d.sc] = t.value; else delete S.commission.schedule[d.sc]; touch(); }
   else if (d.cp !== undefined || d.cb !== undefined) {
     var co = cmOwner(d.cp !== undefined ? 'plan' : 'block', d.cp !== undefined ? d.cp : d.cb);
@@ -866,7 +893,15 @@ host.addEventListener('click', function (e) {
     case 'gh-clear':
       if (arm(b)) { gh.token = ''; ghState = ''; ghStore(); toast('接続を解除しました'); renderPanel(); }
       break;
-    case 'add-cm-plan': S.commission.plans.push({ id: uid(), name: '新しいプラン', mode: 'input', price: '', desc: '', imgs: [] }); touch(); renderPanel(); break;
+    case 'add-est-opt': S.commission.estimate = S.commission.estimate || { options: [] }; S.commission.estimate.options.push({ id: uid(), name: '新しいオプション', kind: 'add', price: '', note: '', plans: [] }); touch(); renderPanel(); break;
+    case 'est-opt-up': case 'est-opt-down':
+      var eoa = S.commission.estimate.options, eoj = i + (/up$/.test(a) ? -1 : 1);
+      if (eoj >= 0 && eoj < eoa.length) { var eot = eoa[i]; eoa[i] = eoa[eoj]; eoa[eoj] = eot; touch(); renderPanel(); }
+      break;
+    case 'rm-est-opt':
+      if (arm(b)) { S.commission.estimate.options = S.commission.estimate.options.filter(function (x) { return x.id !== id; }); touch(); renderPanel(); }
+      break;
+    case 'add-cm-plan': S.commission.plans.push({ id: uid(), name: '新しいプラン', mode: 'input', price: '', est: '', desc: '', imgs: [] }); touch(); renderPanel(); break;
     case 'add-cm-block': S.commission.blocks.push({ id: uid(), title: b.getAttribute('data-t') || '新しい項目', body: '', imgs: [] }); touch(); renderPanel(); break;
     case 'add-gd-block': S.guideline.blocks.push({ id: uid(), title: b.getAttribute('data-t') || '新しい項目', body: '', imgs: [] }); touch(); renderPanel(); break;
     case 'gd-block-up': case 'gd-block-down':
