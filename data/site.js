@@ -17,6 +17,14 @@ window.SITE_DATA = {
     "commissionUrl": "https://melunyann.github.io/atelier/commission/index.html",
     "estimateLabel": "簡易お見積り",
     "estimateUrl": "https://mitsumotto.com/u/melune",
+    "estimateTitle": "お見積り",
+    "estimateNote": "あくまで目安の金額となります。\nまた、オプションの表示金額は最低価格となります。\n\nご相談内容によりお見積りと金額が異なる場合がございます。",
+    "estimatePlanLabel": "プランを選ぶ",
+    "estimateOptLabel": "オプション",
+    "estimateTotalLabel": "合計（目安）",
+    "estimateSend": "この内容で相談する",
+    "estimateCopy": "内容をコピー",
+    "estimateCopied": "コピーしました",
     "footer": "melune（めるね）",
     "filterLabelCat": "カテゴリー",
     "filterLabelYear": "年",
@@ -156,6 +164,7 @@ window.SITE_DATA = {
         "price": "胸上 1,500円 / 腰上 2,500円",
         "desc": "- ラフ提出なし\n- ペアのみの引き受けです\n- スクエアサイズ（1,500px 144dpi）\n- 商用不可 / 個人利用のみ",
         "busy": "1",
+        "est": "1500",
         "imgs": []
       },
       {
@@ -165,6 +174,7 @@ window.SITE_DATA = {
         "price": "胸上 2,000円 / 腰上 3,500円",
         "desc": "- ラフ提出なし\n- 1名あたりの金額です\n- 非公開対応 +1,500円\n　フルサイズでの公開が不可能な全てのご依頼に適用されます\n- 商用利用 +3,000円～",
         "busy": "1",
+        "est": "2000",
         "imgs": []
       },
       {
@@ -174,6 +184,7 @@ window.SITE_DATA = {
         "price": "5,500円～",
         "desc": "- 1名あたりの金額です\n- ラフ提出有\n- 非公開対応 +1,500円\n　フルサイズでの公開が不可能な全てのご依頼に適用されます\n- 商用利用 +3,000円～",
         "busy": "",
+        "est": "5500",
         "imgs": []
       }
     ],
@@ -217,6 +228,89 @@ window.SITE_DATA = {
       "mode": "mail",
       "endpoint": "",
       "mailTo": "melune25@gmail.com"
+    },
+    "estimate": {
+      "options": [
+        {
+          "id": "flu6j8qqr5tv",
+          "name": "【描写範囲】腰上まで",
+          "kind": "add",
+          "price": "1000",
+          "note": "",
+          "plans": [
+            "enlqwmxq2dyu"
+          ]
+        },
+        {
+          "id": "g94s8p3v00mv",
+          "name": "【描写範囲】腰上まで",
+          "kind": "add",
+          "price": "1500",
+          "note": "",
+          "plans": [
+            "byfar9je5s7r"
+          ]
+        },
+        {
+          "id": "v7wy25dszuej",
+          "name": "複雑な小物・装飾",
+          "kind": "count",
+          "price": "800",
+          "note": "和装、フリルや装飾が多い衣装など",
+          "plans": []
+        },
+        {
+          "id": "rh62rmc4x79m",
+          "name": "【構図指定】イメレス等使用",
+          "kind": "add",
+          "price": "1500",
+          "note": "トレス素材や商用フリーの構図にて指定の場合のみ適用されます。",
+          "plans": []
+        },
+        {
+          "id": "kv2jru3h429k",
+          "name": "【背景追加】簡易背景",
+          "kind": "add",
+          "price": "2000",
+          "note": "モチーフ1～2個程度のシンプルな背景です",
+          "plans": []
+        },
+        {
+          "id": "wi51kiyv5wii",
+          "name": "【高解像度化】",
+          "kind": "add",
+          "price": "2000",
+          "note": "2,000px以上での制作",
+          "plans": []
+        },
+        {
+          "id": "dqqmrwszbwdg",
+          "name": "【商用利用】",
+          "kind": "add",
+          "price": "3000",
+          "note": "配信・動画用サムネイル、収益化されているサイトへの利用など。グッズ化・二次配布は含まれておりません。",
+          "plans": [
+            "byfar9je5s7r",
+            "bu04mpe279kc"
+          ]
+        },
+        {
+          "id": "r941qn5igvb6",
+          "name": "【納期短縮】7日以内",
+          "kind": "pct",
+          "price": "200",
+          "note": "",
+          "plans": []
+        },
+        {
+          "id": "djdw8wz5hdv6",
+          "name": "【納期短縮】14日以内",
+          "kind": "pct",
+          "price": "150",
+          "note": "",
+          "plans": []
+        }
+      ]
     }
   },
   "guideline": {
