@@ -428,7 +428,7 @@ function panelCommission() {
   var estOk = C.plans.some(function (p) { return p.name && p.est; });
   h += '<section class="ed-card"><h2>サイト内お見積り</h2><p class="ed-hint">ご依頼ページの「簡易お見積り」ボタンを押すと、その場で金額の目安が出ます。①上の「プラン」に、お見積り用の基本金額を入れる　②ここにオプションを足す、の順で設定します。基本金額を入れたプランが1つもないあいだは、この機能は動かず、下の外部URLのボタンになります。<b>現在：' + (estOk ? 'サイト内お見積りが動きます' : '基本金額が未入力です') + '</b></p>';
   C.estimate.options.forEach(function (o, i) {
-    var kinds = [['add', '固定額を足す（例：背景 +2,000円）'], ['pct', '基本金額の割合を足す（例：商用利用 +50%）'], ['count', '数を選べる（例：キャラ追加 1人につき +1,000円）']];
+    var kinds = [['add', '固定額を足す（例：背景 +2,000円）'], ['pct', '合計の割合を足す（例：商用利用 +50%）'], ['count', '数を選べる（例：キャラ追加 1人につき +1,000円）']];
     h += '<article style="' + box + '"><div class="pair">' + field('オプション名', '<input type="text" data-eo="' + o.id + '" data-k="name" value="' + esc(o.name) + '" placeholder="例：背景">') +
       field('計算方法', '<select data-eo="' + o.id + '" data-k="kind">' + kinds.map(function (k) { return '<option value="' + k[0] + '"' + (o.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>') + '</div>' +
       '<div class="pair">' + field(o.kind === 'pct' ? '割合（%・数字だけ）' : '金額（円・数字だけ）', '<input type="text" inputmode="numeric" data-eo="' + o.id + '" data-k="price" value="' + esc(o.price) + '" placeholder="' + (o.kind === 'pct' ? '例：50' : '例：2000') + '">') +
