@@ -135,7 +135,7 @@ function normalizeState(raw) {
   s.commission.estimate = { options: [] };
   var reo = raw.commission && raw.commission.estimate && raw.commission.estimate.options;
   if (Array.isArray(reo)) s.commission.estimate.options = reo.filter(function (o) { return o && o.id; }).map(function (o) {
-    return { id: String(o.id), name: String(o.name || '').slice(0, 80), kind: ['add', 'pct', 'count'].indexOf(o.kind) >= 0 ? o.kind : 'add', price: String(o.price == null ? '' : o.price).replace(/[^0-9]/g, '').slice(0, 9), note: String(o.note || '').slice(0, 120), plans: Array.isArray(o.plans) ? o.plans.map(String).filter(function (x) { return /^[0-9A-Za-z_-]+$/.test(x); }) : [] };
+    return { id: String(o.id), name: String(o.name || '').slice(0, 80), kind: ['add', 'pctb', 'pct', 'count'].indexOf(o.kind) >= 0 ? o.kind : 'add', price: String(o.price == null ? '' : o.price).replace(/[^0-9]/g, '').slice(0, 9), note: String(o.note || '').slice(0, 120), plans: Array.isArray(o.plans) ? o.plans.map(String).filter(function (x) { return /^[0-9A-Za-z_-]+$/.test(x); }) : [] };
   });
   s.guideline = { intro: '', blocks: [] };
   var rg = raw.guideline;
@@ -490,12 +490,13 @@ function mountSite(root, S, src, opts) {
         var pr = Number(o.price), amt = 0, label = o.name;
         if (o.kind === 'add' && eSt.chk[o.id]) amt = pr;
         else if (o.kind === 'count' && eSt.qty[o.id] > 0) { amt = pr * eSt.qty[o.id]; label += ' ×' + eSt.qty[o.id]; }
+        else if (o.kind === 'pctb' && eSt.chk[o.id]) { amt = Math.round(base * pr / 100); label += '（基本料金の+' + pr + '%）'; }
         else if (o.kind === 'pct' && eSt.chk[o.id]) { pcts.push(o); return; }
         else return;
         lines.push([label, amt]); total += amt;
       });
       var sub = total;
-      pcts.forEach(function (o) { var amt = Math.round(sub * Number(o.price) / 100); lines.push([o.name + '（+' + o.price + '%）', amt]); total += amt; });
+      pcts.forEach(function (o) { var amt = Math.round(sub * Number(o.price) / 100); lines.push([o.name + '（合計の+' + o.price + '%）', amt]); total += amt; });
       return { plan: p, base: base, lines: lines, total: total };
     };
     var eText = function () {
@@ -515,7 +516,7 @@ function mountSite(root, S, src, opts) {
       }).join('') + '</fieldset>';
       var os = eOpts.filter(function (o) { return eApplies(o, p); });
       if (os.length) h += '<fieldset class="es-grp"><legend>' + esc(S.texts.estimateOptLabel || 'オプション') + '</legend>' + os.map(function (o) {
-        var price = o.kind === 'pct' ? '+' + o.price + '%' : (o.kind === 'count' ? '1つにつき +' + yen(o.price) : '+' + yen(o.price)), note = o.note ? '<span class="es-note">' + esc(o.note) + '</span>' : '';
+        var price = (o.kind === 'pct' || o.kind === 'pctb') ? '+' + o.price + '%' : (o.kind === 'count' ? '1つにつき +' + yen(o.price) : '+' + yen(o.price)), note = o.note ? '<span class="es-note">' + esc(o.note) + '</span>' : '';
         if (o.kind === 'count') return '<div class="es-row"><span class="es-n">' + esc(o.name) + note + '</span><span class="es-p">' + esc(price) + '</span><span class="es-step" data-o="' + esc(o.id) + '"><button type="button" data-d="-1" aria-label="減らす">−</button><output>' + (eSt.qty[o.id] || 0) + '</output><button type="button" data-d="1" aria-label="増やす">＋</button></span></div>';
         return '<label class="es-row"><input type="checkbox" data-o="' + esc(o.id) + '"' + (eSt.chk[o.id] ? ' checked' : '') + '><span class="es-n">' + esc(o.name) + note + '</span><span class="es-p">' + esc(price) + '</span></label>';
       }).join('') + '</fieldset>';
