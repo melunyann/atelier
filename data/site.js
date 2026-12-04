@@ -256,6 +256,26 @@ window.SITE_DATA = {
           ]
         },
         {
+          "id": "oovl7ty5nj62",
+          "name": "【人物追加】胸上",
+          "kind": "pctb",
+          "price": "100",
+          "note": "",
+          "plans": [
+            "byfar9je5s7r"
+          ]
+        },
+        {
+          "id": "rsexwqwfpg0h",
+          "name": "【人物追加】腰上",
+          "kind": "add",
+          "price": "3500",
+          "note": "",
+          "plans": [
+            "byfar9je5s7r"
+          ]
+        },
+        {
           "id": "v7wy25dszuej",
           "name": "複雑な小物・装飾",
           "kind": "count",
