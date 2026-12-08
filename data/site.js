@@ -176,7 +176,7 @@ window.SITE_DATA = {
         "mode": "input",
         "price": "胸上 2,000円 / 腰上 3,500円",
         "desc": "- ラフ提出なし\n- 1名あたりの金額です\n- 非公開対応 +1,500円\n　フルサイズでの公開が不可能な全てのご依頼に適用されます\n- 商用利用 +3,000円～",
-        "busy": "1",
+        "busy": "3",
         "est": "2000",
         "imgs": []
       },
@@ -221,7 +221,7 @@ window.SITE_DATA = {
       "2027-04": "o",
       "2027-05": "o"
     },
-    "inProgress": "4",
+    "inProgress": "6",
     "done": "193",
     "sites": {
       "tsunagu": "https://tsunagu.cloud/users/melunyann",
