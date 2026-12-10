@@ -43,7 +43,7 @@ function defaultState() {
       closeLabel: '閉じる',
       commissionEn: 'Commission',
       commissionBody: 'イラストのご依頼を受け付けています。\nご依頼の流れや条件は、下のボタンからご確認ください。',
-      commissionButton: '詳細', commissionUrl: '', estimateLabel: '簡易お見積り', estimateUrl: '', estimateTitle: 'かんたんお見積り', estimateNote: 'あくまで目安の金額です。内容によって変わることがあります。', estimatePlanLabel: 'プランを選ぶ', estimateOptLabel: 'オプション', estimateTotalLabel: '合計（目安）', estimateSend: 'この内容でご依頼する', estimateCopy: '内容をコピー', estimateCopied: 'コピーしました',
+      commissionButton: '詳細', commissionUrl: '', estimateLabel: '簡易お見積り', estimateUrl: '', estimateTitle: 'かんたんお見積り', estimateNote: 'あくまで目安の金額です。内容によって変わることがあります。', estimatePlanLabel: 'プランを選ぶ', estimateOptLabel: 'オプション', estimateTotalLabel: '合計（目安）', estimateSend: 'この内容でご依頼する', estimateCopy: '内容をコピー', estimateCopied: 'コピーしました', estimatePayLabel: '支払い方法', estimateFeeLabel: '手数料',
       footer: '© 2026 melune',
       filterLabelCat: 'カテゴリー', filterLabelYear: '年', filterLabelStyle: '絵柄', filterLabelPlan: 'プラン', yearSuffix: '年',
       noMatchText: 'この条件に合う作品は、まだありません。',
@@ -135,7 +135,12 @@ function normalizeState(raw) {
   s.commission.estimate = { options: [] };
   var reo = raw.commission && raw.commission.estimate && raw.commission.estimate.options;
   if (Array.isArray(reo)) s.commission.estimate.options = reo.filter(function (o) { return o && o.id; }).map(function (o) {
-    return { id: String(o.id), name: String(o.name || '').slice(0, 80), kind: ['add', 'pctb', 'pct', 'count'].indexOf(o.kind) >= 0 ? o.kind : 'add', price: String(o.price == null ? '' : o.price).replace(/[^0-9]/g, '').slice(0, 9), note: String(o.note || '').slice(0, 120), plans: Array.isArray(o.plans) ? o.plans.map(String).filter(function (x) { return /^[0-9A-Za-z_-]+$/.test(x); }) : [] };
+    return { id: String(o.id), name: String(o.name || '').slice(0, 80), kind: ['add', 'pctb', 'pct', 'count'].indexOf(o.kind) >= 0 ? o.kind : 'add', price: String(o.price == null ? '' : o.price).replace(/[^0-9]/g, '').slice(0, 9), group: String(o.group || '').slice(0, 40), note: String(o.note || '').slice(0, 120), plans: Array.isArray(o.plans) ? o.plans.map(String).filter(function (x) { return /^[0-9A-Za-z_-]+$/.test(x); }) : [] };
+  });
+  s.commission.estimate.pays = [];
+  var rpy = raw.commission && raw.commission.estimate && raw.commission.estimate.pays;
+  if (Array.isArray(rpy)) s.commission.estimate.pays = rpy.filter(function (y) { return y && y.id; }).map(function (y) {
+    return { id: String(y.id), name: String(y.name || '').slice(0, 60), kind: ['none', 'pct', 'fix'].indexOf(y.kind) >= 0 ? y.kind : 'none', price: String(y.price == null ? '' : y.price).replace(/[^0-9]/g, '').slice(0, 9), note: String(y.note || '').slice(0, 120) };
   });
   s.guideline = { intro: '', blocks: [] };
   var rg = raw.guideline;
@@ -483,10 +488,22 @@ function mountSite(root, S, src, opts) {
     var esBody = esEl.querySelector('.es-body'), esSum = esEl.querySelector('.es-sum'), esMsg = esEl.querySelector('.es-msg'), esSend = esEl.querySelector('.es-send'), esCopy = esEl.querySelector('.es-copy'), esLocked = false;
     var ePlans = S.commission.plans.filter(function (p) { return p.name && p.est !== ''; });
     var eOpts = S.commission.estimate.options.filter(function (o) { return o.name && o.price !== ''; });
-    var eSt = { plan: ePlans[0].id, chk: {}, qty: {} };
+    var ePays = (S.commission.estimate.pays || []).filter(function (y) { return y.name; });
+    var eSt = { plan: ePlans[0].id, pay: ePays.length ? ePays[0].id : '', chk: {}, qty: {}, open: {} };
     var yen = function (n) { return '¥' + Number(n).toLocaleString('ja-JP'); };
     var ePlan = function () { for (var i = 0; i < ePlans.length; i++) if (ePlans[i].id === eSt.plan) return ePlans[i]; return ePlans[0]; };
+    var ePay = function () { for (var i = 0; i < ePays.length; i++) if (ePays[i].id === eSt.pay) return ePays[i]; return null; };
     var eApplies = function (o, p) { return !o.plans.length || o.plans.indexOf(p.id) >= 0; };
+    var eGroups = function (os) {
+      var gs = [];
+      os.forEach(function (o) {
+        var n = o.group || '', g = null;
+        gs.forEach(function (x) { if (x.name === n) g = x; });
+        if (!g) { g = { name: n, items: [] }; gs.push(g); }
+        g.items.push(o);
+      });
+      return gs;
+    };
     var eCalc = function () {
       var p = ePlan(), base = Number(p.est), lines = [], total = base, pcts = [];
       eOpts.forEach(function (o) {
@@ -501,28 +518,54 @@ function mountSite(root, S, src, opts) {
       });
       var sub = total;
       pcts.forEach(function (o) { var amt = Math.round(sub * Number(o.price) / 100); lines.push([o.name + '（合計の+' + o.price + '%）', amt]); total += amt; });
-      return { plan: p, base: base, lines: lines, total: total };
+      var y = ePay(), fee = 0;
+      if (y && y.kind !== 'none' && y.price !== '') {
+        fee = y.kind === 'pct' ? Math.round(total * Number(y.price) / 100) : Number(y.price);
+        if (fee > 0) { lines.push([(S.texts.estimateFeeLabel || '手数料') + '（' + y.name + (y.kind === 'pct' ? '・+' + y.price + '%' : '') + '）', fee]); total += fee; }
+      }
+      return { plan: p, base: base, lines: lines, total: total, pay: y };
     };
     var eText = function () {
       var c = eCalc(), t = ['【お見積り（目安）】', c.plan.name + '：' + yen(c.base)];
       c.lines.forEach(function (l) { t.push(l[0] + '：+' + yen(l[1])); });
+      if (c.pay) t.push((S.texts.estimatePayLabel || '支払い方法') + '：' + c.pay.name);
       t.push('合計：' + yen(c.total)); t.push('※あくまで目安の金額です。'); t.push('――――');
       return t.join('\n');
+    };
+    var eCounts = function () {
+      var p = ePlan(), gs = eGroups(eOpts.filter(function (o) { return eApplies(o, p); }));
+      Array.prototype.forEach.call(esBody.querySelectorAll('details[data-gi]'), function (d) {
+        var g = gs[+d.getAttribute('data-gi')], n = 0, c = d.querySelector('.es-cnt');
+        if (!g || !c) return;
+        g.items.forEach(function (o) { if (eSt.chk[o.id] || eSt.qty[o.id] > 0) n++; });
+        c.textContent = n ? n + '件選択中' : ''; c.hidden = !n;
+      });
     };
     var eSummary = function () {
       var c = eCalc();
       esSum.innerHTML = '<ul class="es-lines"><li><span>' + esc(c.plan.name) + '</span><b>' + yen(c.base) + '</b></li>' + c.lines.map(function (l) { return '<li><span>' + esc(l[0]) + '</span><b>+' + yen(l[1]) + '</b></li>'; }).join('') + '</ul>' +
         '<p class="es-total"><span>' + esc(S.texts.estimateTotalLabel || '合計（目安）') + '</span><strong>' + yen(c.total) + '</strong></p>';
+      eCounts();
+    };
+    var eRow = function (o) {
+      var price = (o.kind === 'pct' || o.kind === 'pctb') ? '+' + o.price + '%' : (o.kind === 'count' ? '1つにつき +' + yen(o.price) : '+' + yen(o.price)), note = o.note ? '<span class="es-note">' + esc(o.note) + '</span>' : '';
+      if (o.kind === 'count') return '<div class="es-row"><span class="es-n">' + esc(o.name) + note + '</span><span class="es-p">' + esc(price) + '</span><span class="es-step" data-o="' + esc(o.id) + '"><button type="button" data-d="-1" aria-label="減らす">−</button><output>' + (eSt.qty[o.id] || 0) + '</output><button type="button" data-d="1" aria-label="増やす">＋</button></span></div>';
+      return '<label class="es-row"><input type="checkbox" data-o="' + esc(o.id) + '"' + (eSt.chk[o.id] ? ' checked' : '') + '><span class="es-n">' + esc(o.name) + note + '</span><span class="es-p">' + esc(price) + '</span></label>';
     };
     var eRenderOpts = function () {
       var p = ePlan(), h = '<fieldset class="es-grp"><legend>' + esc(S.texts.estimatePlanLabel || 'プランを選ぶ') + '</legend>' + ePlans.map(function (q) {
         return '<label class="es-row"><input type="radio" name="es-plan" value="' + esc(q.id) + '"' + (q.id === eSt.plan ? ' checked' : '') + '><span class="es-n">' + esc(q.name) + '</span><span class="es-p">' + yen(q.est) + '</span></label>';
       }).join('') + '</fieldset>';
-      var os = eOpts.filter(function (o) { return eApplies(o, p); });
-      if (os.length) h += '<fieldset class="es-grp"><legend>' + esc(S.texts.estimateOptLabel || 'オプション') + '</legend>' + os.map(function (o) {
-        var price = (o.kind === 'pct' || o.kind === 'pctb') ? '+' + o.price + '%' : (o.kind === 'count' ? '1つにつき +' + yen(o.price) : '+' + yen(o.price)), note = o.note ? '<span class="es-note">' + esc(o.note) + '</span>' : '';
-        if (o.kind === 'count') return '<div class="es-row"><span class="es-n">' + esc(o.name) + note + '</span><span class="es-p">' + esc(price) + '</span><span class="es-step" data-o="' + esc(o.id) + '"><button type="button" data-d="-1" aria-label="減らす">−</button><output>' + (eSt.qty[o.id] || 0) + '</output><button type="button" data-d="1" aria-label="増やす">＋</button></span></div>';
-        return '<label class="es-row"><input type="checkbox" data-o="' + esc(o.id) + '"' + (eSt.chk[o.id] ? ' checked' : '') + '><span class="es-n">' + esc(o.name) + note + '</span><span class="es-p">' + esc(price) + '</span></label>';
+      var gs = eGroups(eOpts.filter(function (o) { return eApplies(o, p); }));
+      if (gs.length) {
+        h += '<div class="es-grp"><span class="es-lg">' + esc(S.texts.estimateOptLabel || 'オプション') + '</span>' + gs.map(function (g, i) {
+          var key = g.name || '_', open = eSt.open[key] != null ? eSt.open[key] : gs.length === 1;
+          return '<details class="es-acc" data-gi="' + i + '" data-gk="' + esc(key) + '"' + (open ? ' open' : '') + '><summary><span class="es-gn">' + esc(g.name || S.texts.estimateOptLabel || 'オプション') + '</span><span class="es-cnt" hidden></span></summary><div class="es-accb">' + g.items.map(eRow).join('') + '</div></details>';
+        }).join('') + '</div>';
+      }
+      if (ePays.length) h += '<fieldset class="es-grp"><legend>' + esc(S.texts.estimatePayLabel || '支払い方法') + '</legend>' + ePays.map(function (y) {
+        var fp = y.kind === 'none' || y.price === '' ? '' : '手数料 ' + (y.kind === 'pct' ? '+' + y.price + '%' : '+' + yen(y.price)), note = y.note ? '<span class="es-note">' + esc(y.note) + '</span>' : '';
+        return '<label class="es-row"><input type="radio" name="es-pay" value="' + esc(y.id) + '"' + (y.id === eSt.pay ? ' checked' : '') + '><span class="es-n">' + esc(y.name) + note + '</span><span class="es-p">' + esc(fp) + '</span></label>';
       }).join('') + '</fieldset>';
       esBody.innerHTML = h; eSummary();
     };
@@ -532,6 +575,7 @@ function mountSite(root, S, src, opts) {
     if (fmApi) esSend.hidden = false;
     esOpen.addEventListener('click', eOpenF);
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !esEl.hidden) eCloseF(); });
+    esEl.addEventListener('toggle', function (e) { var d = e.target; if (d && d.getAttribute && d.getAttribute('data-gk')) eSt.open[d.getAttribute('data-gk')] = d.open; }, true);
     esEl.addEventListener('click', function (e) {
       var t = e.target; if (!t.closest) return;
       if (t.closest('[data-eclose]')) { eCloseF(); return; }
@@ -541,6 +585,7 @@ function mountSite(root, S, src, opts) {
     esEl.addEventListener('change', function (e) {
       var t = e.target;
       if (t.name === 'es-plan') { eSt.plan = t.value; eRenderOpts(); }
+      else if (t.name === 'es-pay') { eSt.pay = t.value; eSummary(); }
       else if (t.getAttribute && t.getAttribute('data-o') && t.type === 'checkbox') { eSt.chk[t.getAttribute('data-o')] = t.checked; eSummary(); }
     });
     esSend.addEventListener('click', function () {
