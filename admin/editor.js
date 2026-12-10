@@ -440,9 +440,11 @@ function panelCommission() {
   C.estimate = C.estimate || { options: [] };
   var estOk = C.plans.some(function (p) { return p.name && p.est; });
   h += '<section class="ed-card"><h2>サイト内お見積り</h2><p class="ed-hint">ご依頼ページの「簡易お見積り」ボタンを押すと、その場で金額の目安が出ます。①上の「プラン」に、お見積り用の基本金額を入れる　②ここにオプションを足す、の順で設定します。基本金額を入れたプランが1つもないあいだは、この機能は動かず、下の外部URLのボタンになります。<b>現在：' + (estOk ? 'サイト内お見積りが動きます' : '基本金額が未入力です') + '</b></p>';
+  var estGroups = []; C.estimate.options.forEach(function (o) { if (o.group && estGroups.indexOf(o.group) < 0) estGroups.push(o.group); });
+  h += '<datalist id="est-groups">' + estGroups.map(function (g) { return '<option value="' + esc(g) + '"></option>'; }).join('') + '</datalist>';
   C.estimate.options.forEach(function (o, i) {
     var kinds = [['add', '固定額を足す（例：背景 +2,000円）'], ['pctb', '基本料金の割合を足す（例：差分 +30%）'], ['pct', '合計の割合を足す（例：商用利用 +50%）'], ['count', '数を選べる（例：キャラ追加 1人につき +1,000円）']];
-    h += '<article style="' + box + '"><div class="pair">' + field('オプション名', '<input type="text" data-eo="' + o.id + '" data-k="name" value="' + esc(o.name) + '" placeholder="例：背景">') +
+    h += '<article style="' + box + '">' + field('項目（アコーディオンの見出し。同じ名前のオプションがまとまります）', '<input type="text" list="est-groups" data-eo="' + o.id + '" data-k="group" value="' + esc(o.group || '') + '" placeholder="例：背景・小物">') + '<div class="pair">' + field('オプション名', '<input type="text" data-eo="' + o.id + '" data-k="name" value="' + esc(o.name) + '" placeholder="例：背景">') +
       field('計算方法', '<select data-eo="' + o.id + '" data-k="kind">' + kinds.map(function (k) { return '<option value="' + k[0] + '"' + (o.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>') + '</div>' +
       '<div class="pair">' + field((o.kind === 'pct' || o.kind === 'pctb') ? '割合（%・数字だけ）' : '金額（円・数字だけ）', '<input type="text" inputmode="numeric" data-eo="' + o.id + '" data-k="price" value="' + esc(o.price) + '" placeholder="' + ((o.kind === 'pct' || o.kind === 'pctb') ? '例：50' : '例：2000') + '">') +
       field('ひとこと（任意）', '<input type="text" data-eo="' + o.id + '" data-k="note" value="' + esc(o.note || '') + '" placeholder="例：シンプルな背景のみ">') + '</div>' +
@@ -450,9 +452,21 @@ function panelCommission() {
       C.plans.filter(function (p) { return p.name; }).map(function (p) { return '<label style="font-size:13px"><input type="checkbox" data-eo="' + o.id + '" data-eop="' + p.id + '"' + (o.plans.indexOf(p.id) >= 0 ? ' checked' : '') + '> ' + esc(p.name) + '</label>'; }).join('') + '</div></div>' +
       '<div class="row"><button type="button" class="btn-s" data-act="est-opt-up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ 前へ</button><button type="button" class="btn-s" data-act="est-opt-down" data-i="' + i + '"' + (i === C.estimate.options.length - 1 ? ' disabled' : '') + '>↓ 後ろへ</button><button type="button" class="btn-d" data-act="rm-est-opt" data-id="' + o.id + '">削除</button></div></article>';
   });
-  h += '<div class="row" style="margin-top:12px"><button type="button" class="btn-s" data-act="add-est-opt">オプションを追加</button></div>' +
+  C.estimate.pays = C.estimate.pays || [];
+  h += '<div class="row" style="margin-top:12px"><button type="button" class="btn-s" data-act="add-est-opt">オプションを追加</button></div>';
+  h += '<h3 style="margin:22px 0 4px;font-size:14px">支払い方法</h3><p class="ed-hint">お客さんが支払い方法を選べます。手数料がかかる方法は、合計に手数料を足して表示します（かからない方法は「手数料なし」）。1つも登録しなければ、この欄は出ません。</p>';
+  C.estimate.pays.forEach(function (y, i) {
+    var pk = [['none', '手数料なし'], ['pct', '合計の割合を足す（例：+5%）'], ['fix', '固定額を足す（例：+300円）']];
+    h += '<article style="' + box + '"><div class="pair">' + field('支払い方法の名前', '<input type="text" data-ep="' + y.id + '" data-k="name" value="' + esc(y.name) + '" placeholder="例：クレジットカード">') +
+      field('手数料', '<select data-ep="' + y.id + '" data-k="kind">' + pk.map(function (k) { return '<option value="' + k[0] + '"' + (y.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>') + '</div>' +
+      (y.kind === 'none' ? '' : field(y.kind === 'pct' ? '割合（%・数字だけ）' : '金額（円・数字だけ）', '<input type="text" inputmode="numeric" data-ep="' + y.id + '" data-k="price" value="' + esc(y.price) + '" placeholder="' + (y.kind === 'pct' ? '例：5' : '例：300') + '">')) +
+      field('ひとこと（任意）', '<input type="text" data-ep="' + y.id + '" data-k="note" value="' + esc(y.note || '') + '" placeholder="例：決済手数料がかかります">') +
+      '<div class="row"><button type="button" class="btn-s" data-act="est-pay-up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ 前へ</button><button type="button" class="btn-s" data-act="est-pay-down" data-i="' + i + '"' + (i === C.estimate.pays.length - 1 ? ' disabled' : '') + '>↓ 後ろへ</button><button type="button" class="btn-d" data-act="rm-est-pay" data-id="' + y.id + '">削除</button></div></article>';
+  });
+  h += '<div class="row" style="margin-top:12px"><button type="button" class="btn-s" data-act="add-est-pay">支払い方法を追加</button></div>' +
     '<div class="pair" style="margin-top:12px">' + tin('texts.estimateTitle', '見出し') + tin('texts.estimateTotalLabel', '合計の見出し') + '</div>' + tin('texts.estimateNote', '注意書き（「あくまで目安です」など）', { area: 1, rows: 2 }) +
-    '<div class="pair">' + tin('texts.estimateSend', 'フォームへ進むボタンの文字') + tin('texts.estimateCopy', 'コピーボタンの文字') + '</div></section>';
+    '<div class="pair">' + tin('texts.estimateSend', 'フォームへ進むボタンの文字') + tin('texts.estimateCopy', 'コピーボタンの文字') + '</div>' +
+    '<div class="pair">' + tin('texts.estimateOptLabel', '「オプション」の見出し') + tin('texts.estimatePayLabel', '「支払い方法」の見出し') + '</div>' + tin('texts.estimateFeeLabel', '手数料の表示名') + '</section>';
   h += '<section class="ed-card"><h2>簡易お見積りのボタン</h2><p class="ed-hint">「ご依頼・お問い合わせ」ボタンの隣に出ます。上の「サイト内お見積り」が動いているときは、そちらが開きます。動いていないときだけ、ここのURL（https:// から始まるもの）へ飛ぶボタンになります。</p>' + tin('texts.estimateUrl', '見積りページのURL', { type: 'url', ph: 'https://...' }) + tin('texts.estimateLabel', 'ボタンの文字') + '</section>';
   h += '<section class="ed-card"><h2>各サイトへのリンク</h2><p class="ed-hint">フォームの下に、「各サイト経由でのご相談はこちらから」と、文字リンクが並びます。URLを入れたサイトだけが表示されます（https:// から始まるURL）。</p>' +
     tin('commission.sites.tsunagu', 'つなぐ のURL', { type: 'url', ph: 'https://...' }) + tin('commission.sites.artlink', 'Art link のURL', { type: 'url', ph: 'https://...' }) + tin('commission.sites.coconala', 'ココナラ のURL', { type: 'url', ph: 'https://...' }) +
@@ -848,6 +862,10 @@ function onInput(e) {
   else if (d.cat !== undefined) { var c = S.categories[+d.cat]; if (c) { c.name = t.value; syncOpt(c.id, t.value); touch(); } }
   else if (d.pln !== undefined) { var pc = S.plans[+d.pln]; if (pc) { pc.name = t.value; syncOpt(pc.id, t.value); touch(); } }
   else if (d.sty !== undefined) { var sc = S.styles[+d.sty]; if (sc) { sc.name = t.value; syncOpt(sc.id, t.value); touch(); } }
+  else if (d.ep !== undefined) {
+    var epo = (S.commission.estimate && S.commission.estimate.pays || []).filter(function (x) { return x.id === d.ep; })[0];
+    if (epo) { epo[d.k] = t.value; touch(); if (d.k === 'kind') renderPanel(); }
+  }
   else if (d.eo !== undefined) {
     var eoo = (S.commission.estimate ? S.commission.estimate.options : []).filter(function (x) { return x.id === d.eo; })[0];
     if (eoo) {
@@ -910,7 +928,15 @@ host.addEventListener('click', function (e) {
       var pk = cmOwner('plan', id), pw = b.getAttribute('data-wid');
       if (pk && pw) { pk.works = pk.works || []; var pix = pk.works.indexOf(pw); if (pix >= 0) pk.works.splice(pix, 1); else pk.works.push(pw); touch(); renderPanel(); }
       break;
-    case 'add-est-opt': S.commission.estimate = S.commission.estimate || { options: [] }; S.commission.estimate.options.push({ id: uid(), name: '新しいオプション', kind: 'add', price: '', note: '', plans: [] }); touch(); renderPanel(); break;
+    case 'add-est-pay': S.commission.estimate = S.commission.estimate || { options: [] }; S.commission.estimate.pays = S.commission.estimate.pays || []; S.commission.estimate.pays.push({ id: uid(), name: '新しい支払い方法', kind: 'none', price: '', note: '' }); touch(); renderPanel(); break;
+    case 'est-pay-up': case 'est-pay-down':
+      var epa = S.commission.estimate.pays, epj = i + (/up$/.test(a) ? -1 : 1);
+      if (epj >= 0 && epj < epa.length) { var ept = epa[i]; epa[i] = epa[epj]; epa[epj] = ept; touch(); renderPanel(); }
+      break;
+    case 'rm-est-pay':
+      if (arm(b)) { S.commission.estimate.pays = S.commission.estimate.pays.filter(function (x) { return x.id !== id; }); touch(); renderPanel(); }
+      break;
+    case 'add-est-opt': S.commission.estimate = S.commission.estimate || { options: [] }; S.commission.estimate.options.push({ id: uid(), name: '新しいオプション', kind: 'add', price: '', group: '', note: '', plans: [] }); touch(); renderPanel(); break;
     case 'est-opt-up': case 'est-opt-down':
       var eoa = S.commission.estimate.options, eoj = i + (/up$/.test(a) ? -1 : 1);
       if (eoj >= 0 && eoj < eoa.length) { var eot = eoa[i]; eoa[i] = eoa[eoj]; eoa[eoj] = eot; touch(); renderPanel(); }
