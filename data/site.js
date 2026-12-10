@@ -25,6 +25,8 @@ window.SITE_DATA = {
     "estimateSend": "この内容で相談する",
     "estimateCopy": "内容をコピー",
     "estimateCopied": "コピーしました",
+    "estimatePayLabel": "支払い方法",
+    "estimateFeeLabel": "手数料",
     "footer": "melune（めるね）",
     "filterLabelCat": "カテゴリー",
     "filterLabelYear": "年",
@@ -261,6 +263,7 @@ window.SITE_DATA = {
           "name": "【描写範囲】腰上まで",
           "kind": "add",
           "price": "1000",
+          "group": "人物",
           "note": "",
           "plans": [
             "enlqwmxq2dyu"
@@ -271,6 +274,7 @@ window.SITE_DATA = {
           "name": "【描写範囲】腰上まで",
           "kind": "add",
           "price": "1500",
+          "group": "人物",
           "note": "",
           "plans": [
             "byfar9je5s7r"
@@ -281,6 +285,7 @@ window.SITE_DATA = {
           "name": "【人物追加】胸上",
           "kind": "pctb",
           "price": "100",
+          "group": "人物",
           "note": "",
           "plans": [
             "byfar9je5s7r"
@@ -291,6 +296,7 @@ window.SITE_DATA = {
           "name": "【人物追加】腰上",
           "kind": "add",
           "price": "3500",
+          "group": "人物",
           "note": "",
           "plans": [
             "byfar9je5s7r"
@@ -301,6 +307,7 @@ window.SITE_DATA = {
           "name": "複雑な小物・装飾",
           "kind": "count",
           "price": "800",
+          "group": "制作オプション",
           "note": "和装、フリルや装飾が多い衣装など",
           "plans": []
         },
@@ -309,6 +316,7 @@ window.SITE_DATA = {
           "name": "【構図指定】イメレス等使用",
           "kind": "add",
           "price": "1500",
+          "group": "制作オプション",
           "note": "トレス素材や商用フリーの構図にて指定の場合のみ適用されます。",
           "plans": []
         },
@@ -317,22 +325,25 @@ window.SITE_DATA = {
           "name": "【背景追加】簡易背景",
           "kind": "add",
           "price": "2000",
+          "group": "制作オプション",
           "note": "モチーフ1～2個程度のシンプルな背景です",
           "plans": []
         },
         {
           "id": "wi51kiyv5wii",
-          "name": "【高解像度化】",
+          "name": "高解像度化",
           "kind": "add",
           "price": "2000",
+          "group": "制作オプション",
           "note": "2,000px以上での制作",
           "plans": []
         },
         {
           "id": "dqqmrwszbwdg",
-          "name": "【商用利用】",
+          "name": "商用利用",
           "kind": "add",
           "price": "3000",
+          "group": "利用オプション",
           "note": "配信・動画用サムネイル、収益化されているサイトへの利用など。グッズ化・二次配布は含まれておりません。",
           "plans": [
             "byfar9je5s7r",
@@ -340,28 +351,78 @@ window.SITE_DATA = {
           ]
         },
         {
+          "id": "nsbm7vakyyuv",
+          "name": "実績非公開",
+          "kind": "add",
+          "price": "1500",
+          "group": "利用オプション",
+          "note": "",
+          "plans": [
+            "byfar9je5s7r",
+            "bu04mpe279kc"
+          ]
+        },
+        {
           "id": "r941qn5igvb6",
-          "name": "【納期短縮】7日以内",
+          "name": "7日以内",
           "kind": "pct",
           "price": "200",
+          "group": "お急ぎ",
           "note": "",
           "plans": []
         },
         {
           "id": "djdw8wz5hdv6",
-          "name": "【納期短縮】14日以内",
+          "name": "14日以内",
           "kind": "pct",
           "price": "150",
+          "group": "お急ぎ",
           "note": "",
           "plans": []
+        }
+      ],
+      "pays": [
+        {
+          "id": "qn7h0ppt16ph",
+          "name": "銀行振込",
+          "kind": "none",
+          "price": "",
+          "note": "別途振込手数料が発生する場合がございます。"
         },
         {
-          "id": "mob358ys0abc",
-          "name": "【お支払い】ココナラ",
+          "id": "m6qp819z2ej5",
+          "name": "ココナラ",
           "kind": "pct",
           "price": "22",
-          "note": "",
-          "plans": []
+          "note": ""
+        },
+        {
+          "id": "gyn0aj1c2mat",
+          "name": "つなぐ（銀行振込）",
+          "kind": "pct",
+          "price": "3",
+          "note": "端数四捨五入"
+        },
+        {
+          "id": "rnplorqm3k5s",
+          "name": "つなぐ（銀行振込・クレジット）",
+          "kind": "pct",
+          "price": "6",
+          "note": "端数四捨五入"
+        },
+        {
+          "id": "tesrcwqi5i16",
+          "name": "Art Link",
+          "kind": "pct",
+          "price": "13",
+          "note": "端数四捨五入"
+        },
+        {
+          "id": "5w59ngt368t7",
+          "name": "その他",
+          "kind": "none",
+          "price": "",
+          "note": "メッセージにてご希望のお支払方法をご相談ください。"
         }
       ]
     }
