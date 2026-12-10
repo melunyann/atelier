@@ -170,15 +170,8 @@ window.SITE_DATA = {
         "works": [
           "nsxzoojeg5j8",
           "f7pm2x1r595u",
-          "tatpyiu04v8c",
-          "6ue1klscz7el",
-          "vgyc91ewzg16",
-          "82624f4805ca",
-          "fg1dq3drq1mx",
           "46l96c5pq3tz",
-          "m52gawazzqrf",
-          "ww2u6vo5q7jp",
-          "dccn7gojq8yt"
+          "tatpyiu04v8c"
         ],
         "imgs": []
       },
@@ -191,10 +184,9 @@ window.SITE_DATA = {
         "busy": "3",
         "est": "2000",
         "works": [
-          "6vs0vc6z1bvf",
-          "3g37ggl8qmfg",
           "jqt23sut4q1w",
-          "fe2hdbhg4hsr",
+          "3g37ggl8qmfg",
+          "mp1p2gcn1wgd",
           "f4tjgmd54al3"
         ],
         "imgs": []
@@ -208,8 +200,8 @@ window.SITE_DATA = {
         "busy": "",
         "est": "5500",
         "works": [
-          "5zud3a4s213n",
-          "gq7t9ucz57n8"
+          "gq7t9ucz57n8",
+          "5zud3a4s213n"
         ],
         "imgs": []
       }
