@@ -126,7 +126,7 @@ function normalizeState(raw) {
       s.commission.form = { mode: fmode, endpoint: /^https:\/\/[^\s"'<>]+$/i.test(String(rf.endpoint || '').trim()) ? String(rf.endpoint).trim() : '', mailTo: /^[^\s@,;"'<>]+@[^\s@,;"'<>]+\.[^\s@,;"'<>]+$/.test(String(rf.mailTo || '').trim()) ? String(rf.mailTo).trim() : '' };
     }
     if (Array.isArray(rc.plans)) s.commission.plans = rc.plans.filter(function (p) { return p && p.id; }).map(function (p) {
-      return { id: String(p.id), name: String(p.name || ''), mode: p.mode === 'image' ? 'image' : 'input', price: String(p.price || ''), desc: String(p.desc || ''), busy: String(p.busy == null ? '' : p.busy).slice(0, 12), est: String(p.est == null ? '' : p.est).replace(/[^0-9]/g, '').slice(0, 9), imgs: cid(p.imgs) };
+      return { id: String(p.id), name: String(p.name || ''), mode: p.mode === 'image' ? 'image' : 'input', price: String(p.price || ''), desc: String(p.desc || ''), busy: String(p.busy == null ? '' : p.busy).slice(0, 12), est: String(p.est == null ? '' : p.est).replace(/[^0-9]/g, '').slice(0, 9), works: Array.isArray(p.works) ? p.works.map(String).filter(function (x) { return /^[0-9A-Za-z_-]+$/.test(x); }) : [], imgs: cid(p.imgs) };
     });
     if (Array.isArray(rc.blocks)) s.commission.blocks = rc.blocks.filter(function (b) { return b && b.id; }).map(function (b) {
       return { id: String(b.id), title: String(b.title || ''), body: String(b.body || ''), imgs: cid(b.imgs) };
@@ -270,6 +270,10 @@ function cmImgs(ids, title, one) {
   if (!ids.length) return '';
   return '<div class="cm-imgs' + (one || ids.length === 1 ? ' one' : '') + '" data-ids="' + esc(ids.join(',')) + '" data-t="' + esc(title) + '"></div>';
 }
+function cmWorks(S, ids) {
+  var ok = (ids || []).filter(function (id) { return S.works.some(function (w) { return w.id === id; }); });
+  return ok.length ? '<div class="cm-strip" data-wids="' + esc(ok.join(',')) + '"></div>' : '';
+}
 function commissionHTML(S) {
   var T = S.texts, C = S.commission, url = safeUrl(T.commissionUrl), useForm = formUsable(S);
   var sched = scheduleHTML(S, true), ip = cmCountHTML(C.inProgress, T), dn = cmCountHTML(C.done, T);
@@ -285,7 +289,7 @@ function commissionHTML(S) {
         var inp = p.mode !== 'image', busy = cmCount(p.busy, T);
         var right = (inp && p.price ? '<span class="cm-price">' + esc(p.price) + '</span>' : '') + (busy ? '<span class="cm-busy">' + esc(T.statusInProgress) + ' ' + esc(busy) + '</span>' : '');
         var head = (p.name ? '<h3 class="cm-pn">' + esc(p.name) + '</h3>' : '') + (right ? '<div class="cm-pr">' + right + '</div>' : '');
-        return '<article class="cm-plan' + (inp ? '' : ' is-image') + '">' + (head ? '<div class="cm-ph">' + head + '</div>' : '') + (inp && p.desc ? '<p class="cm-desc">' + esc(p.desc) + '</p>' : '') + cmImgs(p.imgs, p.name, !inp) + '</article>';
+        return '<article class="cm-plan' + (inp ? '' : ' is-image') + '">' + (head ? '<div class="cm-ph">' + head + '</div>' : '') + (inp && p.desc ? '<p class="cm-desc">' + esc(p.desc) + '</p>' : '') + cmImgs(p.imgs, p.name, !inp) + cmWorks(S, p.works) + '</article>';
       }).join('') + '</div></div>';
   }
   C.blocks.forEach(function (b) {
@@ -613,6 +617,15 @@ function mountSite(root, S, src, opts) {
       box.innerHTML = '';
       ids.forEach(function (iid) {
         var w = { id: 'cm' + list.length, imgId: iid, title: t, desc: '', cat: '', year: '', style: '', plan: '', no: '' };
+        list.push(w); box.appendChild(node(w));
+      });
+    });
+    Array.prototype.forEach.call(site.querySelectorAll('.cm-strip'), function (box) {
+      box.innerHTML = '';
+      (box.getAttribute('data-wids') || '').split(',').filter(Boolean).forEach(function (wid) {
+        var src0 = S.works.filter(function (x) { return x.id === wid; })[0];
+        if (!src0) return;
+        var w = Object.assign({}, src0, { id: 'cm' + list.length });
         list.push(w); box.appendChild(node(w));
       });
     });
