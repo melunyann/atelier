@@ -349,6 +349,18 @@ function panelWorks() {
   return h + '</section>';
 }
 function cmOwner(kind, id) { var arr = kind === 'plan' ? S.commission.plans : S.commission.blocks.concat(S.guideline.blocks); return arr.filter(function (x) { return x.id === id; })[0]; }
+function cmPicker(p) {
+  p.works = p.works || [];
+  if (!S.works.length) return '<p class="ed-hint">ギャラリーに作品を登録すると、ここから選んでサンプルとして横スクロールで並べられます。</p>';
+  var h = '<div class="f" style="margin:14px 0"><span style="font-size:12px;color:var(--mute)">ギャラリーの作品から選ぶ（選んだ順に、横スクロールで表示されます）</span>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:8px">';
+  S.works.forEach(function (w) {
+    var k = p.works.indexOf(w.id), on = k >= 0;
+    h += '<button type="button" data-act="cm-pick" data-id="' + p.id + '" data-wid="' + w.id + '" aria-pressed="' + on + '" title="' + esc(w.title || w.no || '') + '" style="position:relative;padding:0;border:2px solid ' + (on ? 'var(--accent)' : 'transparent') + ';border-radius:10px;background:none;cursor:pointer;overflow:hidden;line-height:0;opacity:' + (on ? 1 : .7) + '"><div class="wk-thumb"><img data-load="' + esc(w.imgId) + '" alt=""></div>' +
+      (on ? '<span style="position:absolute;top:4px;left:4px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px">' + (k + 1) + '</span>' : '') + '</button>';
+  });
+  return h + '</div><p class="ed-hint" style="margin-top:6px">選んだ数：' + p.works.filter(function (id) { return S.works.some(function (w) { return w.id === id; }); }).length + '　／　もう一度押すと外れます。</p></div>';
+}
 function cmThumbs(kind, o) {
   if (!o.imgs.length) return '<p class="ed-hint" style="margin:6px 0">画像はまだありません。</p>';
   return '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0">' + o.imgs.map(function (iid, j) {
@@ -408,6 +420,7 @@ function panelCommission() {
       field('見せ方', '<select data-cp="' + p.id + '" data-k="mode"><option value="input"' + (inp ? ' selected' : '') + '>入力式（料金・説明文・サンプル画像）</option><option value="image"' + (!inp ? ' selected' : '') + '>画像式（作った画像をそのまま載せる）</option></select>') + '</div>' +
       (inp ? field('料金', '<input type="text" data-cp="' + p.id + '" data-k="price" value="' + esc(p.price) + '" placeholder="例：3,000円〜">') +
         field('説明文', '<textarea rows="4" data-cp="' + p.id + '" data-k="desc" placeholder="内容・納期・オプションなど">' + esc(p.desc) + '</textarea>') : '') +
+      cmPicker(p) +
       field('お見積り用の基本金額（数字だけ。空ならお見積りに出しません）', '<input type="text" inputmode="numeric" data-cp="' + p.id + '" data-k="est" value="' + esc(p.est || '') + '" placeholder="例：3000">') +
       field('現在の作業中の件数（このプラン。空なら表示しません）', '<input type="text" data-cp="' + p.id + '" data-k="busy" value="' + esc(p.busy || '') + '" placeholder="例：2">') +
       '<div class="f"><span style="font-size:12px;color:var(--mute)">' + (inp ? 'サンプル画像（複数可）' : 'プランの画像（複数可。上から順に並びます）') + '</span>' + cmThumbs('plan', p) +
@@ -893,6 +906,10 @@ host.addEventListener('click', function (e) {
     case 'gh-clear':
       if (arm(b)) { gh.token = ''; ghState = ''; ghStore(); toast('接続を解除しました'); renderPanel(); }
       break;
+    case 'cm-pick':
+      var pk = cmOwner('plan', id), pw = b.getAttribute('data-wid');
+      if (pk && pw) { pk.works = pk.works || []; var pix = pk.works.indexOf(pw); if (pix >= 0) pk.works.splice(pix, 1); else pk.works.push(pw); touch(); renderPanel(); }
+      break;
     case 'add-est-opt': S.commission.estimate = S.commission.estimate || { options: [] }; S.commission.estimate.options.push({ id: uid(), name: '新しいオプション', kind: 'add', price: '', note: '', plans: [] }); touch(); renderPanel(); break;
     case 'est-opt-up': case 'est-opt-down':
       var eoa = S.commission.estimate.options, eoj = i + (/up$/.test(a) ? -1 : 1);
@@ -901,7 +918,7 @@ host.addEventListener('click', function (e) {
     case 'rm-est-opt':
       if (arm(b)) { S.commission.estimate.options = S.commission.estimate.options.filter(function (x) { return x.id !== id; }); touch(); renderPanel(); }
       break;
-    case 'add-cm-plan': S.commission.plans.push({ id: uid(), name: '新しいプラン', mode: 'input', price: '', est: '', desc: '', imgs: [] }); touch(); renderPanel(); break;
+    case 'add-cm-plan': S.commission.plans.push({ id: uid(), name: '新しいプラン', mode: 'input', price: '', est: '', works: [], desc: '', imgs: [] }); touch(); renderPanel(); break;
     case 'add-cm-block': S.commission.blocks.push({ id: uid(), title: b.getAttribute('data-t') || '新しい項目', body: '', imgs: [] }); touch(); renderPanel(); break;
     case 'add-gd-block': S.guideline.blocks.push({ id: uid(), title: b.getAttribute('data-t') || '新しい項目', body: '', imgs: [] }); touch(); renderPanel(); break;
     case 'gd-block-up': case 'gd-block-down':
