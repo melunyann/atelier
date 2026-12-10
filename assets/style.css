@@ -310,3 +310,8 @@ html{scroll-behavior:auto}
 .site .es-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
 .site .es-acts .btn{margin-top:0}
 .site .es-msg{margin-top:10px}
+
+.site .cm-strip{--cm-h:clamp(150px,24vw,230px);display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;margin-top:16px;scrollbar-width:thin;scrollbar-color:var(--tint-2) transparent;-webkit-overflow-scrolling:touch}
+.site .cm-strip .work{flex:0 0 auto;width:auto;scroll-snap-align:start}
+.site .cm-strip .work>img{height:var(--cm-h);width:auto;max-width:none;display:block}
+.site .cm-strip .work .cap{display:none}
