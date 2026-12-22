@@ -397,7 +397,7 @@ window.SITE_DATA = {
         },
         {
           "id": "rnplorqm3k5s",
-          "name": "つなぐ（銀行振込・クレジット）",
+          "name": "つなぐ（コンビニ・クレジット）",
           "kind": "pct",
           "price": "6",
           "note": "端数四捨五入"
