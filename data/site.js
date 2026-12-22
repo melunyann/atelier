@@ -844,16 +844,16 @@ window.SITE_DATA = {
       "h": 400,
       "file": "img-wje7mzne3wh0.jpg"
     },
-    "nhmmqbm1g5j6": {
+    "422hm2o5e8mj": {
       "w": 1500,
       "h": 1650,
-      "file": "img-nhmmqbm1g5j6.webp"
+      "file": "img-422hm2o5e8mj.webp"
     }
   },
   "works": [
     {
       "id": "nsxzoojeg5j8",
-      "imgId": "nhmmqbm1g5j6",
+      "imgId": "422hm2o5e8mj",
       "title": "",
       "desc": "",
       "cat": "",
