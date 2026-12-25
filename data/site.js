@@ -204,6 +204,22 @@ window.SITE_DATA = {
           "5zud3a4s213n"
         ],
         "imgs": []
+      },
+      {
+        "id": "szps0q3z6pk7",
+        "name": "一枚絵",
+        "mode": "input",
+        "price": "8000円～",
+        "est": "",
+        "works": [
+          "8jts1s0t54lk",
+          "r8sdicy1413r",
+          "gdp1ai5c1zhv",
+          "n5b1ohaz03no",
+          "2kaih0d0ymml"
+        ],
+        "desc": "描写範囲、背景の描き込み、人物追加などにより金額が異なります。",
+        "imgs": []
       }
     ],
     "blocks": [
