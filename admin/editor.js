@@ -466,6 +466,8 @@ function panelCommission() {
   h += '<div class="row" style="margin-top:12px"><button type="button" class="btn-s" data-act="add-est-pay">支払い方法を追加</button></div>' +
     '<div class="pair" style="margin-top:12px">' + tin('texts.estimateTitle', '見出し') + tin('texts.estimateTotalLabel', '合計の見出し') + '</div>' + tin('texts.estimateNote', '注意書き（「あくまで目安です」など）', { area: 1, rows: 2 }) +
     '<div class="pair">' + tin('texts.estimateSend', 'フォームへ進むボタンの文字') + tin('texts.estimateCopy', 'コピーボタンの文字') + '</div>' +
+    field('合計の端数', '<select data-path="commission.estimate.round">' + [['', '切り上げしない'], ['10', '10円の単位で切り上げ'], ['100', '100円の単位で切り上げ（例：6,300円 → 6,300円、6,320円 → 6,400円）'], ['1000', '1,000円の単位で切り上げ']].map(function (o) { return '<option value="' + o[0] + '"' + ((C.estimate.round == null ? '100' : C.estimate.round) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>') +
+    tin('texts.estimateRoundLabel', '切り上げの行の表示名') +
     '<div class="pair">' + tin('texts.estimateOptLabel', '「オプション」の見出し') + tin('texts.estimatePayLabel', '「支払い方法」の見出し') + '</div>' + tin('texts.estimateFeeLabel', '手数料の表示名') + '</section>';
   h += '<section class="ed-card"><h2>簡易お見積りのボタン</h2><p class="ed-hint">「ご依頼・お問い合わせ」ボタンの隣に出ます。上の「サイト内お見積り」が動いているときは、そちらが開きます。動いていないときだけ、ここのURL（https:// から始まるもの）へ飛ぶボタンになります。</p>' + tin('texts.estimateUrl', '見積りページのURL', { type: 'url', ph: 'https://...' }) + tin('texts.estimateLabel', 'ボタンの文字') + '</section>';
   h += '<section class="ed-card"><h2>各サイトへのリンク</h2><p class="ed-hint">フォームの下に、「各サイト経由でのご相談はこちらから」と、文字リンクが並びます。URLを入れたサイトだけが表示されます（https:// から始まるURL）。</p>' +
