@@ -18,7 +18,7 @@ window.SITE_DATA = {
     "estimateLabel": "簡易お見積り",
     "estimateUrl": "https://mitsumotto.com/u/melune",
     "estimateTitle": "お見積り",
-    "estimateNote": "あくまで目安の金額となります。\nまた、オプションの表示金額は最低価格となります。\n\nご相談内容によりお見積りと金額が異なる場合がございます。",
+    "estimateNote": "あくまで目安の金額となります。\nまた、オプションの表示金額は最低価格となります。\n\nご相談内容によりお見積りと金額が異なる場合がございます。\n金額は100円単位での切り上げとなります。",
     "estimatePlanLabel": "プランを選ぶ",
     "estimateOptLabel": "オプション",
     "estimateTotalLabel": "合計（目安）",
