@@ -1,3 +1,6 @@
+/* melune portfolio — site renderer
+   data/site.js が window.SITE_DATA を用意し、このファイルがページを組み立てます。
+   ふつうはこのファイルを編集する必要はありません。 */
 (function () {
 'use strict';
 
@@ -47,7 +50,7 @@ function defaultState() {
       sortLabel: '並び順', sortNew: '新しい順', sortOld: '古い順',
       moreLabel: '絞り込み', clearLabel: '選択を解除',
       menuHome: 'Home', menuGallery: 'Gallery', menuCommission: 'Commission',
-      commissionJa: 'ご依頼について', guidelineEn: 'Guideline', guidelineJa: 'ガイドライン', guidelineEmpty: '準備中です。', guidelineLink: 'ご依頼の前に、ガイドラインをご確認ください', menuGuideline: 'Guideline', commissionPlanEn: 'Plan', commissionPlanJa: 'プラン', commissionApply: 'ご依頼・お問い合わせ', sitesLead: '各サイト経由でのご相談はこちらから', siteTsunagu: 'つなぐ', siteArtlink: 'Art link', siteCoconala: 'ココナラ', commissionEmpty: 'ご依頼ページは準備中です。もうすこしだけお待ちください。',
+      commissionJa: 'ご依頼について', ychEn: 'YCH', ychJa: '量産依頼', ychEmpty: '準備中です。', menuYch: 'YCH', ychOpen: '受付中', ychClosed: '受付終了', ychSoon: '近日公開', ychBack: 'YCH一覧へ戻る', ychApply: 'このYCHに申し込む', ychClosedNote: 'こちらの受付は終了しました。', ychPriceLabel: '料金', ychPeriodLabel: '募集期間', ychSlotsLabel: '枠数', ychDeliveryLabel: '納期', guidelineEn: 'Guideline', guidelineJa: 'ガイドライン', guidelineEmpty: '準備中です。', guidelineLink: 'ご依頼の前に、ガイドラインをご確認ください', menuGuideline: 'Guideline', commissionPlanEn: 'Plan', commissionPlanJa: 'プラン', commissionApply: 'ご依頼・お問い合わせ', sitesLead: '各サイト経由でのご相談はこちらから', siteTsunagu: 'つなぐ', siteArtlink: 'Art link', siteCoconala: 'ココナラ', commissionEmpty: 'ご依頼ページは準備中です。もうすこしだけお待ちください。',
       viewAllLabel: 'もっと見る', searchPlaceholder: 'タイトル・番号・キーワードで検索', resultSuffix: '件',
       scheduleLabel: '受付状況', markOpen: '受付中', markMaybe: '内容による', markClosed: '受付終了',
       statusInProgress: '現在の作業中', statusDone: '実績数', countSuffix: '件',
@@ -61,6 +64,7 @@ function defaultState() {
     sort: 'new', showSort: true, defaultCat: 'commission',
     commission: { intro: '', plans: [], blocks: [], schedule: {}, inProgress: '', done: '', sites: { tsunagu: '', artlink: '', coconala: '' }, form: { mode: 'none', endpoint: '', mailTo: '' } },
     guideline: { intro: '', blocks: [] },
+    ych: { intro: '', items: [] },
     showMenu: true, topCat: 'commission', topCount: 6,
     protect: { noSave: true, wm: true, wmText: 'melune sample', wmColor: 'white' },
     design: { headFont: 'serif', bodyFont: 'gothic', weight: 'normal', italic: false, text: '#493843', bg: '#FFF9F8', accent: '#EBA4B7' },
@@ -141,6 +145,16 @@ function normalizeState(raw) {
   if (Array.isArray(rpy)) s.commission.estimate.pays = rpy.filter(function (y) { return y && y.id; }).map(function (y) {
     return { id: String(y.id), name: String(y.name || '').slice(0, 60), kind: ['none', 'pct', 'fix'].indexOf(y.kind) >= 0 ? y.kind : 'none', price: String(y.price == null ? '' : y.price).replace(/[^0-9]/g, '').slice(0, 9), note: String(y.note || '').slice(0, 120) };
   });
+  s.ych = { intro: '', items: [] };
+  var ry = raw.ych;
+  if (ry && typeof ry === 'object') {
+    if (typeof ry.intro === 'string') s.ych.intro = ry.intro;
+    if (Array.isArray(ry.items)) s.ych.items = ry.items.filter(function (b) { return b && b.id; }).map(function (b) {
+      var st = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
+      var cid = function (a) { return Array.isArray(a) ? a.map(String).filter(function (x) { return /^[0-9A-Za-z_-]+$/.test(x); }) : []; };
+      return { id: String(b.id), title: st(b.title, 80), status: ['open', 'closed', 'soon'].indexOf(b.status) >= 0 ? b.status : 'open', price: st(b.price, 60), period: st(b.period, 60), slots: st(b.slots, 40), delivery: st(b.delivery, 60), desc: st(b.desc, 4000), url: st(b.url, 600), works: cid(b.works), imgs: cid(b.imgs) };
+    });
+  }
   s.guideline = { intro: '', blocks: [] };
   var rg = raw.guideline;
   if (rg && typeof rg === 'object') {
@@ -153,7 +167,7 @@ function normalizeState(raw) {
 }
 function refIds(S) {
   var out = [];
-  var cm = []; S.commission.plans.concat(S.commission.blocks, S.guideline.blocks).forEach(function (x) { cm = cm.concat(x.imgs); });
+  var cm = []; S.commission.plans.concat(S.commission.blocks, S.guideline.blocks, S.ych.items).forEach(function (x) { cm = cm.concat(x.imgs); });
   var ex = []; S.works.forEach(function (w) { ex = ex.concat(w.extra || []); });
   [S.heroId, S.iconId].concat(S.works.map(function (w) { return w.imgId; })).concat(ex).concat(cm).forEach(function (id) { if (id && out.indexOf(id) < 0) out.push(id); });
   return out;
@@ -324,13 +338,44 @@ function guidelineHTML(S) {
   return h + '</section>';
 }
 
-function siteHTML(S, page) {
-  page = page === 'gallery' || page === 'commission' || page === 'guideline' ? page : 'home';
+function ychStatus(S, st) { var T = S.texts; return st === 'closed' ? (T.ychClosed || '受付終了') : st === 'soon' ? (T.ychSoon || '近日公開') : (T.ychOpen || '受付中'); }
+function ychHTML(S, id) {
+  var T = S.texts, Y = S.ych, items = Y.items.filter(function (x) { return x.title; });
+  var it = null; items.forEach(function (x) { if (x.id === id) it = x; });
+  var h = '<section class="gallery gp cm ych" id="ych">';
+  if (it) {
+    var info = [[T.ychPriceLabel || '料金', it.price], [T.ychPeriodLabel || '募集期間', it.period], [T.ychSlotsLabel || '枠数', it.slots], [T.ychDeliveryLabel || '納期', it.delivery]].filter(function (r) { return r[1]; });
+    var url = safeUrl(it.url);
+    h += '<p class="ych-back"><a class="tlink" href="index.html" data-ych="">\u2190 ' + esc(T.ychBack || 'YCH一覧へ戻る') + '</a></p>' +
+      '<div class="g-head"><div class="orn" aria-hidden="true">' + BOW + '</div><h2 class="g-en ych-ti">' + esc(it.title) + '</h2><p class="g-ja ych-st st-' + it.status + '">' + esc(ychStatus(S, it.status)) + '</p></div>';
+    if (info.length) h += '<dl class="ych-info">' + info.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>';
+    if (it.desc) h += '<p class="cm-body ych-desc">' + esc(it.desc) + '</p>';
+    h += cmImgs(it.imgs, it.title, false) + cmWorks(S, it.works);
+    if (it.status === 'closed') h += '<p class="ych-note">' + esc(T.ychClosedNote || '') + '</p>';
+    else if (url && it.status === 'open') h += '<div class="more-wrap cm-apply"><a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(T.ychApply || 'このYCHに申し込む') + '</a></div>';
+    return h + '</section>';
+  }
+  h += '<div class="g-head"><div class="orn" aria-hidden="true">' + BOW + '</div><h2 class="g-en">' + esc(T.ychEn) + '</h2>' + (T.ychJa ? '<p class="g-ja">' + esc(T.ychJa) + '</p>' : '') + '</div>';
+  if (!items.length && !Y.intro) return h + '<p class="empty">' + esc(T.ychEmpty) + '</p></section>';
+  if (Y.intro) h += '<p class="cm-intro">' + esc(Y.intro) + '</p>';
+  h += '<div class="ych-list">' + items.map(function (x) {
+    var th = x.imgs[0] || '';
+    if (!th) x.works.forEach(function (wid) { if (!th) S.works.forEach(function (w) { if (w.id === wid) th = w.imgId; }); });
+    var meta = [x.price, x.period].filter(Boolean).join('　／　');
+    return '<a class="ych-row" href="index.html#' + esc(x.id) + '" data-ych="' + esc(x.id) + '">' + (th ? '<span class="ych-th"><img data-img="' + esc(th) + '" alt=""></span>' : '') +
+      '<span class="ych-in"><span class="ych-t">' + esc(x.title) + '</span><span class="ych-st st-' + x.status + '">' + esc(ychStatus(S, x.status)) + '</span>' + (meta ? '<span class="ych-m">' + esc(meta) + '</span>' : '') + '</span></a>';
+  }).join('') + '</div>';
+  return h + '</section>';
+}
+
+function siteHTML(S, page, ychId) {
+  page = page === 'gallery' || page === 'commission' || page === 'guideline' || page === 'ych' ? page : 'home';
   var T = S.texts, name = T.siteName || '';
   var links = S.links.filter(function (l) { return safeUrl(l.url); });
   var tags = S.activities.filter(function (a) { return a && a.trim(); });
   var cta = safeUrl(T.commissionUrl), hasCm = !!(S.commission.plans.length || S.commission.blocks.length);
   var hasGd = !!(S.guideline.intro || S.guideline.blocks.length);
+  var hasYch = S.ych.items.some(function (x) { return x.title; });
   var h = '<div class="site" id="top" style="' + esc(siteVars(S)) + '">';
   if (S.showMenu) {
     var lh = T.menuHome || 'Home', lg = T.menuGallery || 'Gallery', lc = T.menuCommission || 'Commission';
@@ -339,6 +384,7 @@ function siteHTML(S, page) {
       pg('home', lh), pg('gallery', lg),
       hasCm ? pg('commission', lc) : !cta ? { l: lc, soon: true } : page === 'home' ? { l: lc, to: 'commission' } : { l: lc, href: '../index.html#commission', page: 'home', hash: 'commission' }
     ];
+    if (hasYch) items.splice(2, 0, pg('ych', T.menuYch || 'YCH'));
     if (hasGd) items.push(pg('guideline', T.menuGuideline || 'Guideline'));
     h += '<button type="button" class="mb" aria-expanded="false" aria-controls="mn" aria-label="メニューを開く"><span class="mb-l" aria-hidden="true"></span><span class="mb-l" aria-hidden="true"></span><span class="mb-l" aria-hidden="true"></span></button>';
     h += '<nav class="mn" id="mn" hidden aria-label="メニュー"><div class="mn-back" data-mclose></div><div class="mn-in"><div class="orn" aria-hidden="true">' + BOW + '</div><ul class="mn-list">' +
@@ -385,7 +431,7 @@ function siteHTML(S, page) {
   } else h += '<div class="filters" hidden></div>';
     h += '<p class="f-result" aria-live="polite" hidden></p><div class="cols"><div class="col"></div><div class="col"></div></div><p class="empty" hidden>' + esc(T.emptyText) + '</p></section>';
   } else {
-    h += page === 'guideline' ? guidelineHTML(S) : commissionHTML(S);
+    h += page === 'guideline' ? guidelineHTML(S) : page === 'ych' ? ychHTML(S, ychId) : commissionHTML(S);
   }
 var schedTop = scheduleHTML(S, false);
   if ((cta || hasCm || schedTop) && page === 'home') {
@@ -403,9 +449,11 @@ var schedTop = scheduleHTML(S, false);
 }
 
 function mountSite(root, S, src, opts) {
-  var page = opts && (opts.page === 'gallery' || opts.page === 'commission' || opts.page === 'guideline') ? opts.page : 'home';
+  var page = opts && (opts.page === 'gallery' || opts.page === 'commission' || opts.page === 'guideline' || opts.page === 'ych') ? opts.page : 'home';
   var doc = root.ownerDocument;
-  root.innerHTML = siteHTML(S, page);
+  var PV0 = window.SITE_PREVIEW, ychId = '';
+  if (page === 'ych') { try { ychId = String((PV0 && PV0.hash) || (window.location && window.location.hash) || '').replace(/^#/, ''); } catch (e0) { ychId = ''; } if (!/^[0-9A-Za-z_-]+$/.test(ychId)) ychId = ''; }
+  root.innerHTML = siteHTML(S, page, ychId);
   Array.prototype.forEach.call(root.querySelectorAll('img[data-img]'), function (im) {
     var s = src(im.getAttribute('data-img')); if (s) im.src = s; else im.hidden = true;
   });
@@ -599,6 +647,30 @@ function mountSite(root, S, src, opts) {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb); else fb();
     });
   }
+  if (page === 'ych') {
+    var ychBase = S.texts.ychEn || 'YCH', ychSite = S.texts.siteName || 'melune';
+    var showYch = function (id) {
+      if (!/^[0-9A-Za-z_-]+$/.test(id || '')) id = '';
+      var cur0 = site.querySelector('#ych'); if (!cur0) return;
+      var tmp = doc.createElement('div'); tmp.innerHTML = ychHTML(S, id);
+      cur0.parentNode.replaceChild(tmp.firstChild, cur0);
+      Array.prototype.forEach.call(site.querySelectorAll('#ych img[data-img]'), function (im) { var u = src(im.getAttribute('data-img')); if (u) im.src = u; else im.hidden = true; im.draggable = false; });
+      layoutCommission();
+      var ti = site.querySelector('#ych .ych-ti');
+      doc.title = (ti ? ti.textContent : ychBase) + ' | ' + ychSite;
+      try { window.scrollTo(0, 0); } catch (e1) { }
+    };
+    site.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[data-ych]') : null;
+      if (!a) return;
+      e.preventDefault();
+      var id = a.getAttribute('data-ych') || '';
+      if (!window.SITE_PREVIEW) { try { history.pushState(null, '', id ? '#' + id : window.location.pathname + window.location.search); } catch (e2) { try { window.location.hash = id; } catch (e3) { } } }
+      showYch(id);
+    });
+    window.addEventListener('popstate', function () { showYch(String(window.location.hash || '').replace(/^#/, '')); });
+    window.addEventListener('hashchange', function () { showYch(String(window.location.hash || '').replace(/^#/, '')); });
+  }
   if (S.protect && S.protect.noSave) {
     site.classList.add('nosave');
     Array.prototype.forEach.call(site.querySelectorAll('img'), function (im) { im.draggable = false; });
@@ -677,7 +749,7 @@ function mountSite(root, S, src, opts) {
     });
   }
   function layout() {
-    if (page === 'commission' || page === 'guideline') { layoutCommission(); return; }
+    if (page === 'commission' || page === 'guideline' || page === 'ych') { layoutCommission(); return; }
     if (page === 'home') { layoutHome(); return; }
     list = S.works.filter(function (w) { return (filter.cat === 'all' || w.cat === filter.cat) && (!filter.plan.length || filter.plan.indexOf(w.plan) >= 0) && (!filter.year.length || filter.year.indexOf(w.year) >= 0) && (!filter.style.length || filter.style.indexOf(w.style) >= 0) && matchQ(w); });
     cols.forEach(function (c) { while (c.firstChild) c.removeChild(c.firstChild); });
@@ -730,7 +802,7 @@ function mountSite(root, S, src, opts) {
     if (locked) { doc.documentElement.style.overflow = ''; locked = false; }
     if (lastBtn && lastBtn.focus) lastBtn.focus();
   }
-  (site.querySelector('.cols') || strip || site.querySelector('.cm')).addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.work') : null; if (b) openM(b); });
+  (site.querySelector('.cols') || strip || (page === 'ych' ? site : site.querySelector('.cm'))).addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.work') : null; if (b) openM(b); });
   var moreBtn = site.querySelector('.chip.more'), morePanel = site.querySelector('.f-more'), countEl = site.querySelector('.f-count'), clearBtn = site.querySelector('.f-clear');
   function syncMore() {
     var n = filter.plan.length + filter.year.length + filter.style.length;
@@ -805,7 +877,7 @@ if (root) {
     if (he && he.scrollIntoView) he.scrollIntoView();
   } catch (e) { }
   try {
-    document.title = pageName === 'gallery' ? ((S.texts.galleryEn || 'Gallery') + ' | ' + (S.texts.siteName || 'melune')) : pageName === 'commission' ? ((S.texts.commissionEn || 'Commission') + ' | ' + (S.texts.siteName || 'melune')) : pageName === 'guideline' ? ((S.texts.guidelineEn || 'Guideline') + ' | ' + (S.texts.siteName || 'melune')) : (S.texts.siteName || 'melune');
+    document.title = pageName === 'gallery' ? ((S.texts.galleryEn || 'Gallery') + ' | ' + (S.texts.siteName || 'melune')) : pageName === 'commission' ? ((S.texts.commissionEn || 'Commission') + ' | ' + (S.texts.siteName || 'melune')) : pageName === 'guideline' ? ((S.texts.guidelineEn || 'Guideline') + ' | ' + (S.texts.siteName || 'melune')) : pageName === 'ych' ? (document.title || ((S.texts.ychEn || 'YCH') + ' | ' + (S.texts.siteName || 'melune'))) : (S.texts.siteName || 'melune');
     document.body.style.background = col(S.design.bg, '#FFF9F8');
     var desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute('content', (S.texts.tagline ? S.texts.tagline + ' ' : '') + (S.texts.intro || ''));
