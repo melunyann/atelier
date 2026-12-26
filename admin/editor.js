@@ -78,7 +78,7 @@ var S = null, pubSig = '', saving = false, queued = false, dirty = false, saveEr
 var tab = 'profile', addCat = '', addYear = String(new Date().getFullYear()), addStyle = '', addPlan = '', armed = null, armTimer = 0, previewDoc = '', previewPage = 'home', previewHash = '', previewMode = 'pc', memOnly = false;
 var blobs = {};
 var baseState = null, gh = { repo: '', branch: '', dir: '', token: '' }, ghState = '';
-var TABS = [['profile', 'プロフィール'], ['works', '作品'], ['commission', 'ご依頼'], ['guideline', 'ガイドライン'], ['text', '文字'], ['design', 'デザイン'], ['publish', '公開'], ['github', '接続']];
+var TABS = [['profile', 'プロフィール'], ['works', '作品'], ['commission', 'ご依頼'], ['guideline', 'ガイドライン'], ['ych', 'YCH'], ['text', '文字'], ['design', 'デザイン'], ['publish', '公開'], ['github', '接続']];
 
 host.innerHTML =
   '<header class="ed-bar"><div class="ed-top"><div class="ed-brand">melune<small>編集ツール</small></div><div class="ed-status" id="ed-status" role="status"></div></div>' +
@@ -348,15 +348,15 @@ function panelWorks() {
   });
   return h + '</section>';
 }
-function cmOwner(kind, id) { var arr = kind === 'plan' ? S.commission.plans : S.commission.blocks.concat(S.guideline.blocks); return arr.filter(function (x) { return x.id === id; })[0]; }
-function cmPicker(p) {
+function cmOwner(kind, id) { var arr = kind === 'plan' ? S.commission.plans : S.commission.blocks.concat(S.guideline.blocks, S.ych.items); return arr.filter(function (x) { return x.id === id; })[0]; }
+function cmPicker(p, kind) {
   p.works = p.works || [];
   if (!S.works.length) return '<p class="ed-hint">ギャラリーに作品を登録すると、ここから選んでサンプルとして横スクロールで並べられます。</p>';
   var h = '<div class="f" style="margin:14px 0"><span style="font-size:12px;color:var(--mute)">ギャラリーの作品から選ぶ（選んだ順に、横スクロールで表示されます）</span>' +
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:8px">';
   S.works.forEach(function (w) {
     var k = p.works.indexOf(w.id), on = k >= 0;
-    h += '<button type="button" data-act="cm-pick" data-id="' + p.id + '" data-wid="' + w.id + '" aria-pressed="' + on + '" title="' + esc(w.title || w.no || '') + '" style="position:relative;padding:0;border:2px solid ' + (on ? 'var(--accent)' : 'transparent') + ';border-radius:10px;background:none;cursor:pointer;overflow:hidden;line-height:0;opacity:' + (on ? 1 : .7) + '"><div class="wk-thumb"><img data-load="' + esc(w.imgId) + '" alt=""></div>' +
+    h += '<button type="button" data-act="cm-pick" data-k="' + (kind || 'plan') + '" data-id="' + p.id + '" data-wid="' + w.id + '" aria-pressed="' + on + '" title="' + esc(w.title || w.no || '') + '" style="position:relative;padding:0;border:2px solid ' + (on ? 'var(--accent)' : 'transparent') + ';border-radius:10px;background:none;cursor:pointer;overflow:hidden;line-height:0;opacity:' + (on ? 1 : .7) + '"><div class="wk-thumb"><img data-load="' + esc(w.imgId) + '" alt=""></div>' +
       (on ? '<span style="position:absolute;top:4px;left:4px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px">' + (k + 1) + '</span>' : '') + '</button>';
   });
   return h + '</div><p class="ed-hint" style="margin-top:6px">選んだ数：' + p.works.filter(function (id) { return S.works.some(function (w) { return w.id === id; }); }).length + '　／　もう一度押すと外れます。</p></div>';
@@ -378,6 +378,34 @@ function cmCtl(kind, o, i, n) {
 function gdCtl(o, i, n) {
   return '<div class="row"><button type="button" class="btn-s" data-act="gd-block-up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ 前へ</button><button type="button" class="btn-s" data-act="gd-block-down" data-i="' + i + '"' + (i === n - 1 ? ' disabled' : '') + '>↓ 後ろへ</button>' +
     '<button type="button" class="btn-d" data-act="rm-gd-block" data-id="' + o.id + '">削除</button></div>';
+}
+function panelYch() {
+  var Y = S.ych, box = 'border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;background:#fff';
+  var h = '<section class="ed-card"><h2>YCHページ（量産依頼）</h2><p class="ed-hint">YCHの一覧ページです。下の「YCHの項目」を1つ追加すると、メニューに「YCH」が出ます。一覧の各項目を押すと、その項目だけの詳細が開きます（項目ごとに別ページを作る必要はありません）。</p>' +
+    tin('ych.intro', 'ページの説明文（一覧の上に出ます）', { area: 1, rows: 3 }) + '</section>';
+  h += '<section class="ed-card"><h2>YCHの項目</h2><p class="ed-hint">プランやイベントごとに1つずつ追加します。画像には透かしが付きます（「作品」タブと同じ設定です）。上から順に並びます。</p>';
+  Y.items.forEach(function (b, i) {
+    var sts = [['open', '受付中'], ['soon', '近日公開'], ['closed', '受付終了']];
+    h += '<article style="' + box + '"><div class="pair">' + field('名前', '<input type="text" data-cb="' + b.id + '" data-k="title" value="' + esc(b.title) + '" placeholder="例：ハロウィンYCH">') +
+      field('状態', '<select data-cb="' + b.id + '" data-k="status">' + sts.map(function (k) { return '<option value="' + k[0] + '"' + (b.status === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>') + '</div>' +
+      '<div class="pair">' + field('料金', '<input type="text" data-cb="' + b.id + '" data-k="price" value="' + esc(b.price) + '" placeholder="例：3,000円">') +
+      field('募集期間', '<input type="text" data-cb="' + b.id + '" data-k="period" value="' + esc(b.period) + '" placeholder="例：10/1〜10/31">') + '</div>' +
+      '<div class="pair">' + field('枠数', '<input type="text" data-cb="' + b.id + '" data-k="slots" value="' + esc(b.slots) + '" placeholder="例：先着5名">') +
+      field('納期', '<input type="text" data-cb="' + b.id + '" data-k="delivery" value="' + esc(b.delivery) + '" placeholder="例：入金後2週間">') + '</div>' +
+      field('説明文', '<textarea rows="6" data-cb="' + b.id + '" data-k="desc" placeholder="内容・注意点など。改行はそのまま反映されます">' + esc(b.desc) + '</textarea>') +
+      field('申し込み先のURL（https:// から始まるもの。空ならボタンは出ません。「受付中」のときだけ出ます）', '<input type="text" inputmode="url" data-cb="' + b.id + '" data-k="url" value="' + esc(b.url) + '" placeholder="https://...">') +
+      '<div class="f"><span style="font-size:12px;color:var(--mute)">サンプル画像（任意・複数可）</span>' + cmThumbs('block', b) +
+      '<label class="btn-s">画像を追加<input type="file" accept="image/*" multiple hidden data-file="cm-ych" data-id="' + b.id + '"></label></div>' +
+      cmPicker(b, 'block') +
+      '<div class="row"><button type="button" class="btn-s" data-act="ych-up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ 前へ</button><button type="button" class="btn-s" data-act="ych-down" data-i="' + i + '"' + (i === Y.items.length - 1 ? ' disabled' : '') + '>↓ 後ろへ</button>' +
+      '<button type="button" class="btn-d" data-act="rm-ych" data-id="' + b.id + '">削除</button></div></article>';
+  });
+  h += '<div class="row" style="margin-top:12px"><button type="button" class="btn-s" data-act="add-ych">YCHの項目を追加</button></div></section>';
+  h += '<section class="ed-card"><h2>ページの文字</h2><div class="pair">' + tin('texts.ychEn', '大見出し') + tin('texts.ychJa', '小見出し') + '</div>' + tin('texts.menuYch', 'メニューの項目名') +
+    '<div class="pair">' + tin('texts.ychOpen', '状態：受付中') + tin('texts.ychSoon', '状態：近日公開') + '</div><div class="pair">' + tin('texts.ychClosed', '状態：受付終了') + tin('texts.ychApply', '申し込みボタンの文字') + '</div>' +
+    tin('texts.ychClosedNote', '受付終了のときの案内文') + tin('texts.ychBack', '一覧へ戻るリンクの文字') +
+    '<div class="pair">' + tin('texts.ychPriceLabel', '「料金」の見出し') + tin('texts.ychPeriodLabel', '「募集期間」の見出し') + '</div><div class="pair">' + tin('texts.ychSlotsLabel', '「枠数」の見出し') + tin('texts.ychDeliveryLabel', '「納期」の見出し') + '</div></section>';
+  return h;
 }
 function panelGuideline() {
   var G = S.guideline, box = 'border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;background:#fff';
@@ -545,7 +573,7 @@ function panelPublish() {
 }
 function renderTabs() { elTabs.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab ? 'true' : 'false') + '">' + t[1] + '</button>'; }).join(''); }
 function renderPanel() {
-  var fn = { profile: panelProfile, works: panelWorks, commission: panelCommission, guideline: panelGuideline, text: panelText, design: panelDesign, publish: panelPublish, github: panelGithub }[tab];
+  var fn = { profile: panelProfile, works: panelWorks, commission: panelCommission, guideline: panelGuideline, ych: panelYch, text: panelText, design: panelDesign, publish: panelPublish, github: panelGithub }[tab];
   elPanel.innerHTML = fn(); hydrate();
 }
 function hydrate() {
@@ -573,14 +601,14 @@ async function handleFiles(kind, files, id, input) {
         }
         if (okW) toast(okW + '枚の差分を追加しました');
       }
-    } else if (kind === 'cm-plan' || kind === 'cm-block') {
+    } else if (kind === 'cm-plan' || kind === 'cm-block' || kind === 'cm-ych') {
       var cow = cmOwner(kind === 'cm-plan' ? 'plan' : 'block', id), okC = 0;
       if (cow) {
         for (var ci = 0; ci < arr.length; ci++) {
           setBusy('画像を読み込み中… (' + (ci + 1) + '/' + arr.length + ')');
           try {
             var isImgMode = kind === 'cm-plan' && cow.mode === 'image';
-            var cid2 = await addImage(arr[ci], isImgMode ? 2400 : 2000, isImgMode ? 0.9 : 0.88, (kind === 'cm-plan' && cow.mode !== 'image') ? wmText() : '');
+            var cid2 = await addImage(arr[ci], isImgMode ? 2400 : 2000, isImgMode ? 0.9 : 0.88, ((kind === 'cm-plan' && cow.mode !== 'image') || kind === 'cm-ych') ? wmText() : '');
             cow.imgs.push(cid2); okC++; touch();
           } catch (e) { toast('「' + arr[ci].name + '」を追加できませんでした。' + why(e), true); }
         }
@@ -615,7 +643,7 @@ function movePlan(i, d) { var j = i + d; if (j < 0 || j >= S.plans.length) retur
 function moveStyle(i, d) { var j = i + d; if (j < 0 || j >= S.styles.length) return; var t = S.styles[i]; S.styles[i] = S.styles[j]; S.styles[j] = t; touch(); renderPanel(); }
 function moveCat(i, d) { var j = i + d; if (j < 0 || j >= S.categories.length) return; var t = S.categories[i]; S.categories[i] = S.categories[j]; S.categories[j] = t; touch(); renderPanel(); }
 function closeOv() { elOv.hidden = true; elOv.innerHTML = ''; previewDoc = ''; previewPage = 'home'; previewHash = ''; }
-async function setPreviewPage(p, h) { previewPage = (p === 'gallery' || p === 'commission' || p === 'guideline') ? p : 'home'; previewHash = h || ''; try { previewDoc = await buildPreviewDoc(); showFrame(); } catch (e) { } }
+async function setPreviewPage(p, h) { previewPage = (p === 'gallery' || p === 'commission' || p === 'guideline' || p === 'ych') ? p : 'home'; previewHash = h || ''; try { previewDoc = await buildPreviewDoc(); showFrame(); } catch (e) { } }
 window.addEventListener('message', function (e) { var d = e.data, fr = elOv && elOv.querySelector ? elOv.querySelector('iframe') : null; if (d && d.meluneGo && fr && e.source === fr.contentWindow) setPreviewPage(d.meluneGo, d.hash); });
 
 async function buildPreviewDoc() {
@@ -631,7 +659,7 @@ async function openPreview(mode) {
   previewMode = mode || previewMode;
   elOv.hidden = false;
   elOv.innerHTML = '<div class="pv"><div class="pv-bar"><div class="seg" role="group" aria-label="表示の切り替え"><button type="button" data-pv="pc" aria-pressed="' + (previewMode === 'pc') + '">PC</button><button type="button" data-pv="sp" aria-pressed="' + (previewMode === 'sp') + '">スマホ</button></div>' +
-    '<div class="seg" role="group" aria-label="ページの切り替え"><button type="button" data-pvpage="home" aria-pressed="' + (previewPage === 'home') + '">トップ</button><button type="button" data-pvpage="gallery" aria-pressed="' + (previewPage === 'gallery') + '">全作品ページ</button><button type="button" data-pvpage="commission" aria-pressed="' + (previewPage === 'commission') + '">ご依頼ページ</button><button type="button" data-pvpage="guideline" aria-pressed="' + (previewPage === 'guideline') + '">ガイドライン</button></div>' +
+    '<div class="seg" role="group" aria-label="ページの切り替え"><button type="button" data-pvpage="home" aria-pressed="' + (previewPage === 'home') + '">トップ</button><button type="button" data-pvpage="gallery" aria-pressed="' + (previewPage === 'gallery') + '">全作品ページ</button><button type="button" data-pvpage="commission" aria-pressed="' + (previewPage === 'commission') + '">ご依頼ページ</button><button type="button" data-pvpage="guideline" aria-pressed="' + (previewPage === 'guideline') + '">ガイドライン</button><button type="button" data-pvpage="ych" aria-pressed="' + (previewPage === 'ych') + '">YCH</button></div>' +
     '<span class="pv-note">下書きの内容です。まだ公開ページには反映されていません。</span><button type="button" class="btn-s" data-act="pv-close">閉じる</button><button type="button" class="btn-p" data-act="publish">サイトに反映</button></div>' +
     '<div class="pv-stage" id="pv-stage"><p class="ed-boot">読み込み中…</p></div></div>';
   try { await flush(); previewDoc = await buildPreviewDoc(); showFrame(); }
@@ -927,7 +955,7 @@ host.addEventListener('click', function (e) {
       if (arm(b)) { gh.token = ''; ghState = ''; ghStore(); toast('接続を解除しました'); renderPanel(); }
       break;
     case 'cm-pick':
-      var pk = cmOwner('plan', id), pw = b.getAttribute('data-wid');
+      var pk = cmOwner(b.getAttribute('data-k') || 'plan', id), pw = b.getAttribute('data-wid');
       if (pk && pw) { pk.works = pk.works || []; var pix = pk.works.indexOf(pw); if (pix >= 0) pk.works.splice(pix, 1); else pk.works.push(pw); touch(); renderPanel(); }
       break;
     case 'add-est-pay': S.commission.estimate = S.commission.estimate || { options: [] }; S.commission.estimate.pays = S.commission.estimate.pays || []; S.commission.estimate.pays.push({ id: uid(), name: '新しい支払い方法', kind: 'none', price: '', note: '' }); touch(); renderPanel(); break;
@@ -948,6 +976,17 @@ host.addEventListener('click', function (e) {
       break;
     case 'add-cm-plan': S.commission.plans.push({ id: uid(), name: '新しいプラン', mode: 'input', price: '', est: '', works: [], desc: '', imgs: [] }); touch(); renderPanel(); break;
     case 'add-cm-block': S.commission.blocks.push({ id: uid(), title: b.getAttribute('data-t') || '新しい項目', body: '', imgs: [] }); touch(); renderPanel(); break;
+    case 'add-ych': S.ych.items.push({ id: uid(), title: '新しいYCH', status: 'open', price: '', period: '', slots: '', delivery: '', desc: '', url: '', works: [], imgs: [] }); touch(); renderPanel(); break;
+    case 'ych-up': case 'ych-down':
+      var yj = i + (/up$/.test(a) ? -1 : 1);
+      if (yj >= 0 && yj < S.ych.items.length) { var yt = S.ych.items[i]; S.ych.items[i] = S.ych.items[yj]; S.ych.items[yj] = yt; touch(); renderPanel(); }
+      break;
+    case 'rm-ych':
+      if (arm(b)) {
+        var yk = S.ych.items.findIndex(function (x) { return x.id === id; });
+        if (yk >= 0) { var ygone = S.ych.items[yk].imgs.slice(); S.ych.items.splice(yk, 1); ygone.forEach(releaseIfUnused); touch(); renderPanel(); }
+      }
+      break;
     case 'add-gd-block': S.guideline.blocks.push({ id: uid(), title: b.getAttribute('data-t') || '新しい項目', body: '', imgs: [] }); touch(); renderPanel(); break;
     case 'gd-block-up': case 'gd-block-down':
       var gj = i + (/up$/.test(a) ? -1 : 1);
