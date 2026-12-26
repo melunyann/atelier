@@ -330,3 +330,23 @@ html{scroll-behavior:auto}
 .site .es-accb .es-row{background:#fff}
 .site .es-grp>.es-acc+.es-acc{margin-top:0}
 .site .es-grp{gap:8px}
+
+.site .ych-list{display:grid;gap:12px;margin-top:22px}
+@media(min-width:720px){.site .ych-list{grid-template-columns:1fr 1fr}}
+.site .ych-row{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--bg) 55%,var(--tint));color:var(--ink);text-decoration:none;transition:background .2s,transform .2s}
+.site .ych-row:hover{background:var(--tint)}
+.site .ych-th{flex:none;width:96px;line-height:0}
+.site .ych-th img{width:100%;height:auto;display:block;border-radius:10px}
+.site .ych-in{min-width:0;display:flex;flex-direction:column;gap:4px}
+.site .ych-t{font-size:1rem;letter-spacing:.04em;text-wrap:pretty}
+.site .ych-st{font-size:12px;letter-spacing:.1em;color:var(--accent-deep,var(--ink-2))}
+.site .ych-st.st-closed{color:var(--ink-3)}
+.site .ych-m{font-size:12px;color:var(--ink-2)}
+.site .ych-back{margin:0 0 6px}
+.site .ych-info{margin:22px auto 0;max-width:34rem;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.site .ych-info div{display:flex;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.site .ych-info dt{flex:none;width:6.5em;color:var(--ink-2)}
+.site .ych-info dd{margin:0;min-width:0;text-wrap:pretty}
+.site .ych-desc{max-width:34rem;margin-left:auto;margin-right:auto}
+.site .ych-note{text-align:center;color:var(--ink-2);margin-top:24px}
+.site .ych-desc{margin-top:24px}.site .ych .cm-strip,.site .ych .cm-imgs{margin-top:22px}
