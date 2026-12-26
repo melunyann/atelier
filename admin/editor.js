@@ -396,7 +396,6 @@ function panelYch() {
       field('申し込み先のURL（https:// から始まるもの。空ならボタンは出ません。「受付中」のときだけ出ます）', '<input type="text" inputmode="url" data-cb="' + b.id + '" data-k="url" value="' + esc(b.url) + '" placeholder="https://...">') +
       '<div class="f"><span style="font-size:12px;color:var(--mute)">サンプル画像（任意・複数可）</span>' + cmThumbs('block', b) +
       '<label class="btn-s">画像を追加<input type="file" accept="image/*" multiple hidden data-file="cm-ych" data-id="' + b.id + '"></label></div>' +
-      cmPicker(b, 'block') +
       '<div class="row"><button type="button" class="btn-s" data-act="ych-up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑ 前へ</button><button type="button" class="btn-s" data-act="ych-down" data-i="' + i + '"' + (i === Y.items.length - 1 ? ' disabled' : '') + '>↓ 後ろへ</button>' +
       '<button type="button" class="btn-d" data-act="rm-ych" data-id="' + b.id + '">削除</button></div></article>';
   });
